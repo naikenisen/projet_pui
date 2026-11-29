@@ -1,7 +1,8 @@
 # AI-assisted pharmaceutical analysis software
 
 Pipeline that analyses hospital prescriptions by combining a Knowledge-Based System (KBS), a retrieval module over
-clinical guidelines (RAG) and a large language model (LLM).
+clinical guidelines (RAG), the dosage section of the ANSM summaries of product characteristics (RCP) and a large
+language model (LLM).
 
 **Online demo:** https://projetpui.streamlit.app/
 
@@ -27,8 +28,8 @@ Use `--local` for Hugging Face inference without an OpenRouter key (see below).
 | `kbs.py` | Knowledge-Based System (KBS): turns a patient into facts and runs the CLIPS rules on them |
 | `create_rule.py` | Drafts a personalized CLIPS rule with the LLM from a pharmacist request, checks it and saves it |
 | `rcp.py` | Finds the ANSM RCP of each ongoing drug (`ressources/rag/RCP/`) and reads its dosage section (4.2) |
-| `generation.py` | Analyses a patient with the LLM along with retrieved passages and KBS results |
-| `main.py` | Launch retrieval then KBS then generation|
+| `generation.py` | Analyses a patient with the LLM along with KBS alerts, retrieved passages and RCP excerpts |
+| `main.py` | Runs the KBS, the retrieval and the RCP search, then the generation |
 
 
 ### Run from a terminal
@@ -45,7 +46,7 @@ python3 indexing.py           # index new docs from ressources/rag/RAG_Docs/ to 
 python3 retrieval.py  --folder full_dataset --patient-id <patient_id>   # retreive relevant passages
 python3 kbs.py        --folder full_dataset --patient-id <patient_id>   # detected alerts
 python3 rcp.py        --folder full_dataset --patient-id <patient_id>   # RCP found for each prescription line
-python3 generation.py --folder full_dataset --patient-id <patient_id>   # decision + justification (no KBS/RAG)
+python3 generation.py --folder full_dataset --patient-id <patient_id>   # decision + justification (no KBS/RAG/RCP)
 ```
 To have the LLM draft a personalized rule (it is displayed, then saved after confirmation):
 
@@ -110,10 +111,13 @@ ressources/
 │   ├── base.clp                 CLIPS fact model, unit conversions, dose calculations, generic interaction rule
 │   ├── generic_rules.clp        drug interactions from the ANSM Thesaurus and DDI-Predictor (CLIPS facts)
 │   ├── personalized_rules.clp   hospital-specific CLIPS rules, written by create_rule.py (e.g. apixaban dose)
+│   ├── statistical_rules.clp    "at-risk patient" situations drawn from past pharmaceutical interventions
 │   └── KBS_Docs/                source documents of the generic rules (ANSM Thesaurus, DDI-Predictor)
 ├── rag/
 │   ├── RAG_Docs/                guidelines (PDF) used by the RAG
-│   └── chroma_db/               vector database created by indexing.py
+│   ├── chroma_db/               vector database created by indexing.py
+│   └── RCP/                     ANSM RCP, one Markdown file per product (CIS code): front matter + section 4.2,
+│                                read by rcp.py
 └── lab_reference_ranges.json    lab reference ranges, used by retrieval.py and generation.py
 preprocessing/                   python3 preprocessing/preprocessing.py: anonymises the raw CSV extractions
                                  (raw_extraction/ -> original_dataset/, random identifiers without seed, not versioned)

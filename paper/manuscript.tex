@@ -4,9 +4,18 @@
 
 \usepackage[utf8]{inputenc} % allow utf-8 input
 \usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage[numbers,sort&compress]{natbib} % author-year .bst needs natbib; use numeric citations
 \usepackage{hyperref}       % hyperlinks
 \usepackage{url}            % simple URL typesetting
+
+% Cross-document references (SI <-> main manuscript)
+\usepackage{xr-hyper}
+\externaldocument[SI-]{supporting-information}
+
 \usepackage{booktabs}       % professional-quality tables
+\usepackage{threeparttable}
+\usepackage{tabularx}
+\usepackage{multirow}
 \usepackage{amsfonts}       % blackboard math symbols
 \usepackage{amsmath}
 \usepackage{microtype}      % microtypography
@@ -39,7 +48,7 @@
 	Davide Callegarin \\
 	CHU Dijon Bourgogne \\
 	Dijon, France \\
-	% TODO: email not found
+	\texttt{davide.callegarin@chu-dijon.fr}
 	\And
 	Patrick Callier \\
 	CHU Dijon Bourgogne \\
@@ -72,7 +81,7 @@
 	Mélodie Opale \\
 	CHU Dijon Bourgogne \\
 	Dijon, France \\
-	% TODO: email not found
+	\texttt{melodie.opale@chu-dijon.fr}
 }
 
 \renewcommand{\shorttitle}{AI-assisted pharmaceutical analysis of prescriptions}
@@ -90,7 +99,7 @@ pdfkeywords={Clinical pharmacy, Medication review, Large language model, Retriev
 \begin{abstract}
 	\textbf{Background.} % TODO
 
-	\textbf{Methods.} We developed a pipeline that analyses each prescription in three steps. First, a retrieval module searches clinical guidelines for passages relevant to the patient. The guidelines are split into passages and stored in a vector database. One query is built for each prescription line, using the drug, its dose, its dosage regimen and the patient profile, including the renal function and abnormal laboratory values. The language model also writes short context sentences about the patient, which are used as additional queries. Second, a rule-based expert system, built on the CLIPS inference engine, checks the prescription against drug interaction rules, hospital-specific rules and statistical rules drawn from past pharmaceutical interventions, and returns alerts. New hospital rules are drafted by the language model from a request written in natural language and are saved only after the pharmacist has checked them. Third, a large language model receives the patient record, the alerts and the retrieved passages. It returns a structured opinion made of one to four points. Each point is an intervention, a verification, a monitoring or a validation, with the sources it relies on. The decision for the patient is the most severe point. A graphical interface allows pharmacists to run the analysis, read the results, open the cited sources, score the opinions, add documents and add new rules.
+	\textbf{Methods.} We developed a pipeline that analyses each prescription in three steps. First, a retrieval module searches clinical guidelines for passages relevant to the patient. The guidelines are split into passages and stored in a vector database. One query is built for each prescription line, using the drug, its dose, its dosage regimen and the patient profile, including the renal function and abnormal laboratory values. The language model also writes short context sentences about the patient, which are used as additional queries. Second, a rule-based expert system, built on the CLIPS inference engine, checks the prescription against drug interaction rules, hospital-specific rules and statistical rules drawn from past pharmaceutical interventions, and returns alerts. New hospital rules are drafted by the language model from a request written in natural language and are saved only after the pharmacist has checked them. In addition, the dosage section of the summary of product characteristics (SmPC) of each ongoing drug is found from its label in a base of 12,046 SmPCs from the French medicines agency. Third, a large language model receives the patient record, the alerts, the retrieved passages and the SmPC excerpts. It returns a structured opinion made of one to four points. Each point is an intervention, a verification, a monitoring or a validation, with the sources it relies on. The decision for the patient is the most severe point. A graphical interface allows pharmacists to run the analysis, read the results, open the cited sources, score the opinions, add documents and add new rules.
 
 	\textbf{Results.} % TODO
 
@@ -99,25 +108,32 @@ pdfkeywords={Clinical pharmacy, Medication review, Large language model, Retriev
 
 \keywords{Clinical pharmacy \and Medication review \and Large language model \and Retrieval-augmented generation \and Expert system}
 
-
-% TODO: Introduction
-
 \section{Introduction}
 
+Artificial intelligence (AI) has been increasingly investigated as a means of supporting clinical pharmacy services, particularly medication order review. In a systematic review of studies published up to December 2021, Ranchon et al. identified 19 studies investigating AI-powered applications and tools involving pharmacists in clinical pharmacy activities. Medication order review was the most frequently targeted service, accounting for nine studies. The approaches mainly relied on machine learning techniques, including supervised and unsupervised learning, while natural language processing and deep learning were also investigated. Applications included the detection of atypical prescriptions, dosage errors, inappropriate drug use and prescriptions requiring pharmaceutical intervention. Some studies also explored hybrid approaches combining rule-based systems with machine learning, allowing prescription classification rules to be learned from healthcare professionals' feedback. However, the reported performance varied substantially across studies, partly reflecting differences in datasets, algorithms and targeted drug-related problems. The authors also highlighted several limitations, including the predominance of single-centre studies, limited integration into pharmacists' clinical workflows and the need for further validation in real-world settings. Importantly, AI-based tools were considered aids to clinical pharmacists rather than substitutes for their expertise, as potentially inappropriate prescriptions still required professional reassessment \cite{ranchon2023aiClinicalPharmacy}. It is worth noting that the literature search conducted by Ranchon et al. ended in December 2021, before the widespread adoption of generative large language models.
+
+More recently, Jeong et al. (2026) developed a hybrid clinical decision support system combining a knowledge-based rule engine with a machine learning model to support pharmacist-led prescription review. Designed specifically for anticoagulant prescriptions, the system integrated 44 patient-specific rules and 1,129 drug–drug interaction rules with a CatBoost classifier trained to predict whether a prescription would require pharmacist intervention. The rule-based component addressed predefined safety criteria, including contraindications, dosing errors, treatment duration and drug–drug interactions, while the machine learning component aimed to identify potentially problematic prescriptions that might not be captured by predefined rules. The system was evaluated using data from three tertiary hospitals, including external validation, and achieved AUROC values ranging from 0.871 to 0.963. However, despite these promising results, the study was limited to anticoagulants and relied exclusively on structured clinical data. This work illustrates the potential of combining explicit pharmaceutical knowledge with data-driven approaches to support prescription review, while highlighting the need for broader therapeutic coverage \cite{jeong2026hybridCDSS}.  It should be noted, however, that these strong results were achieved on very specific endpoints: drug–drug interactions, dosing and treatment duration. Expert systems on their own already perform very well in these areas. Other parts of clinical pharmacy, such as deprescribing, are more complex.
+
+Liu et al. (2026) investigated the use of a locally deployed large language model to assist pharmacists in outpatient prescription review. Their system combined the Qwen3-14B model with a structured drug knowledge base containing 583 entries derived from official package inserts. Rather than implementing a conventional retrieval-augmented generation (RAG) pipeline based on semantic search and vector embeddings, the authors used deterministic exact matching to retrieve drug-specific information and inject it into the model prompt. In a crossover study involving 213 prescriptions, pharmacist–AI collaboration increased review accuracy from 82.6\% to 97.2\% and sensitivity from 55\% to 98\%, while reducing the average review time by approximately 51.9\%. Knowledge augmentation also reduced the model's reported hallucination rate from 19.7\% to 4.7\%.
+\cite{liu2026localLLMReview}
+
+These results were obtained with a relatively compact, dense model. In a dense architecture such as Qwen3-14B, all parameters are used to process every token \cite{qwen3techreport2025}. Mixture-of-experts (MoE) architectures offer an alternative: the model is split into multiple specialized sub-networks (experts), and a learned router activates only a small subset of them for each token \cite{shazeer2017moe, fedus2022switch}. This decouples a model's total capacity from its computational cost per token. Qwen3.6-35B-A3B, for example, has 35B parameters in total, but only about 3B are activated per token (8 routed and 1 shared expert out of 256) \cite{qwen36_35b_a3b}. This property is especially valuable for batch processing, where large volumes of prescriptions are analyzed together rather than one at a time. Because the computational cost per token is lower, a larger model can reach higher throughput, and MoE models can deliver faster and cheaper inference than dense models of comparable quality \cite{rajbhandari2022deepspeedmoe}. The main trade-off is memory: all parameters must still be loaded, even though only a fraction is used for each token \cite{rajbhandari2022deepspeedmoe}.
+
+In this study we built an original, dedicated pipeline combining a larger MoE-based LLM (Qwen3.6-35B-A3B), RAG, and a knowledge-based system, and evaluated its performance on a large cohort of 1,919 prescriptions from the geriatric department of Dijon University Hospital.
 
 \section{Methods}
 \label{sec:methods}
 
 \subsection{Overview}
 
-The system analyses the prescription of each patient and returns a pharmaceutical opinion. It combines three modules: a retrieval module, a rule-based expert system and a large language model (LLM) (Figure~\ref{fig:architecture}). Before any analysis, the clinical guidelines are indexed in a vector database. For each patient, the retrieval module and the expert system are run first. Their outputs are then passed to the LLM, which gives the final decision. Separately from the analysis, pharmacists can add hospital-specific rules to the expert system with the help of the LLM.
+The system analyses the prescription of each patient and returns a pharmaceutical opinion. It combines four modules: a retrieval module, a rule-based expert system, a search of the summaries of product characteristics (SmPC) and a large language model (LLM) (Figure~\ref{fig:architecture}). Before any analysis, the clinical guidelines are indexed in a vector database. For each patient, the expert system, the retrieval module and the SmPC search are run first. Their outputs are then passed to the LLM, which gives the final decision. Separately from the analysis, pharmacists can add hospital-specific rules to the expert system with the help of the LLM.
 
 Each patient record is stored in JSON format. It contains the patient identifier, a reference date and, when known, the age, weight, height, body mass index and body surface area. It also contains the most recent result of each laboratory test before the reference date, with its unit and date. Finally, it contains the prescription lines active on the reference date. Each line gives the drug label (product, strength and pharmaceutical form), the active ingredients with their dosage, the daily quantity and intake unit, a readable dosage regimen, the start and end dates, and whether the drug is given as needed.
 
 \begin{figure}[ht]
 	\centering
 	\includegraphics[width=\textwidth]{figures_en/figure_1.pdf}
-	\caption{Overall architecture of the pipeline. Guidelines (PDF) are split into passages and indexed in a vector database (ChromaDB). For each patient, the retrieval module extracts relevant passages and the expert system (kbs.py) produces deterministic alerts. The expert system reads four rule files: the fact model and dose rules (base.clp), the drug interactions (generic\_rules.clp), the hospital rules (personalized\_rules.clp) and the statistical rules drawn from past pharmaceutical interventions (statistical\_rules.clp). New hospital rules are drafted by the language model (create\_rule.py) and saved in personalized\_rules.clp. The alerts and the passages are passed to the language model, which gives the final decision.}
+	\caption{Overall architecture of the pipeline. Guidelines (PDF) are split into passages and indexed in a vector database (ChromaDB). For each patient, the retrieval module extracts relevant passages and the expert system (kbs.py) produces deterministic alerts. The expert system reads four rule files: the fact model and dose rules (base.clp), the drug interactions (generic\_rules.clp), the hospital rules (personalized\_rules.clp) and the statistical rules drawn from past pharmaceutical interventions (statistical\_rules.clp). New hospital rules are drafted by the language model (create\_rule.py) and saved in personalized\_rules.clp. The SmPC search (rcp.py) reads the dosage section (4.2) of the SmPC of each ongoing drug. The alerts, the passages and the SmPC excerpts are passed to the language model, which gives the final decision.}
 	\label{fig:architecture}
 \end{figure}
 
@@ -146,6 +162,13 @@ The retrieval module selects the guideline passages that are useful for a given 
 	\caption{Retrieval of relevant guideline passages for one patient. The renal values and the abnormal laboratory values are added to the clinical profile. One query is built for each prescription line, encoded with Qwen3-Embedding-8B and used for a 3-nearest-neighbour search (cosine distance). Retrieved passages are deduplicated and sorted by distance, and the eight closest are kept. The LLM then writes short context sentences about the patient, in French and in English. They are used as additional queries, and up to four new passages are added after the eight first ones. These passages form the context passed to the LLM.}
 	\label{fig:retrieval}
 \end{figure}
+
+\subsection{Dosage sections of the summaries of product characteristics}
+
+The guidelines rarely give the dose of each product. The pipeline therefore also uses the summary of product characteristics (SmPC; \textit{résumé des caractéristiques du produit}, RCP) of each drug, published by the ANSM. % TODO: date of download of the SmPCs
+The base contains 12,046 SmPCs. Each SmPC is stored as a text file named after its CIS code (the French identifier of the medicinal product) and the name of the product. Only section 4.2 (posology and method of administration) is kept, with the name of the product and the date of its last update.
+
+For each ongoing prescription line, the SmPC is found from the drug label, without any language model. The label is converted to lowercase without accents and split into words. The drug name is the text before the first number, comma or parenthesis. The first word of each active ingredient is kept, because the salt (for example ``chlorhydrate'') is not part of the file names. The brand name, given in parentheses, is also kept, unless it names a laboratory (``LABO''). A file is a candidate when its name contains all the active ingredients, or the brand. Candidates are ranked first by the presence of the brand, which designates the exact product, then by the number of words shared with the label (drug name, brand and strengths), then by the shortest file name. Only the best candidate is kept, and an SmPC found for several lines is kept once. For example, the label ``LORAZEPAM 1 MG (TEMESTA), CPR SÉC'' leads to the SmPC of Temesta 1~mg scored tablets. Section 4.2 of each SmPC is passed in full to the LLM.
 
 \subsection{Rule-based expert system}
 
@@ -180,9 +203,9 @@ The proposed rule is then checked automatically. It must contain at least one ru
 
 The final decision is made by an LLM (Figure~\ref{fig:generation}). We used Qwen3.6-35B-A3B, accessed through the OpenRouter API. The temperature was set to 0. The reasoning mode was enabled: in our tests, it gave much more consistent opinions, but the analysis took about 40~s per patient instead of 10~s. The output was limited to 12,000 tokens, and the model was required to answer in JSON format.
 
-\textbf{User message.} The patient record is summarized before it is sent to the model. Empty fields are removed. Each laboratory value is given with its unit and date, and is marked ``low'' or ``high'' when it is outside the reference range. Each prescription line receives an identifier (L1, L2, \ldots) and a status on the reference date (ongoing, ended or upcoming). When it can be computed, the dose of active ingredient per administration day is added, so that the model does not have to compute it. When the same drug is prescribed on several ongoing scheduled lines, these lines are listed with their total dose. The message then contains the expert system alerts, labelled A1, A2, \ldots, and the retrieved passages, labelled R1, R2, \ldots, with their file and page.
+\textbf{User message.} The patient record is summarized before it is sent to the model. Empty fields are removed. Each laboratory value is given with its unit and date, and is marked ``low'' or ``high'' when it is outside the reference range. Each prescription line receives an identifier (L1, L2, \ldots) and a status on the reference date (ongoing, ended or upcoming). When it can be computed, the dose of active ingredient per administration day is added, so that the model does not have to compute it. When the same drug is prescribed on several ongoing scheduled lines, these lines are listed with their total dose. The message then contains the expert system alerts, labelled A1, A2, \ldots, the retrieved passages, labelled R1, R2, \ldots, with their file and page, and the SmPC excerpts, labelled C1, C2, \ldots, with the name of the product.
 
-\textbf{System prompt.} The model acts as a French hospital clinical pharmacist and answers in English. The prompt states that the record contains no diagnosis, medical history or indication. The model must therefore not judge the indication of a drug, and each point must rely on a fact of the record, an alert or a passage. When a point relies only on the knowledge of the model, an intervention or a verification may only be proposed for an obvious error, such as a dose above the maximum dose or a contraindication confirmed by the laboratory values. The prompt also explains the four levels of the ANSM Thesaurus: contraindication, combination not recommended, precaution for use and ``to be taken into account''. Contraindications take priority. The other alerts justify an intervention only if the risk is clinically critical for this patient, so an alert never justifies an intervention on its own. The alerts of the statistical rules report no problem: the model must examine the drugs involved more carefully, but must never make a point only because of such an alert. Finally, the model must check that each point is consistent with the patient: the exceptions written in the alerts, the direction of laboratory abnormalities (a treatment that corrects an abnormal value is justified by this value) and the dates of the lines.
+\textbf{System prompt.} The model acts as a French hospital clinical pharmacist and answers in English. The prompt states that the record contains no diagnosis, medical history or indication. The model must therefore not judge the indication of a drug, and each point must rely on a fact of the record, an alert or a passage. When a point relies only on the knowledge of the model, an intervention or a verification may only be proposed for an obvious error, such as a dose above the maximum dose or a contraindication confirmed by the laboratory values. The SmPC excerpts are used to check the doses against the data of the patient, and a point on a dosage cites the SmPC of the drug when it is provided. The prompt also explains the four levels of the ANSM Thesaurus: contraindication, combination not recommended, precaution for use and ``to be taken into account''. Contraindications take priority. The other alerts justify an intervention only if the risk is clinically critical for this patient, so an alert never justifies an intervention on its own. The alerts of the statistical rules report no problem: the model must examine the drugs involved more carefully, but must never make a point only because of such an alert. Finally, the model must check that each point is consistent with the patient: the exceptions written in the alerts, the direction of laboratory abnormalities (a treatment that corrects an abnormal value is justified by this value) and the dates of the lines.
 
 \textbf{Output.} The model first returns a short reasoning of three to six sentences. It then returns one to four points, from the most to the least important. Each point has one of four types:
 \begin{itemize}
@@ -191,22 +214,72 @@ The final decision is made by an LLM (Figure~\ref{fig:generation}). We used Qwen
 	\item \texttt{monitoring}: the prescription is acceptable but justifies a specific clinical or laboratory monitoring;
 	\item \texttt{validation}: nothing to report.
 \end{itemize}
-Each point is a short proposal of at most 40 words. It gives the identifiers of the alerts and passages it relies on and, for an intervention, the identifiers of the lines to modify.
+Each point is a short proposal of at most 40 words. It gives the identifiers of the alerts, passages and SmPC excerpts it relies on and, for an intervention, the identifiers of the lines to modify.
 
-\textbf{Post-processing.} The answer is parsed as JSON. The identifiers cited by the model are replaced by the corresponding alerts, documents and prescription lines. Unknown identifiers are ignored, so the model cannot cite a source that was not provided. A validation point is removed when another point is present. The decision for the patient is the type of the most severe point: pharmaceutical intervention proposed, verification proposed, monitoring proposed or patient validated. If the analysis fails, the error is saved and the record can be analysed again.
+\textbf{Post-processing.} The answer is parsed as JSON. The identifiers cited by the model are replaced by the corresponding alerts, documents, SmPCs and prescription lines. Unknown identifiers are ignored, so the model cannot cite a source that was not provided. A validation point is removed when another point is present. The decision for the patient is the type of the most severe point: pharmaceutical intervention proposed, verification proposed, monitoring proposed or patient validated. If the analysis fails, the error is saved and the record can be analysed again.
 
 \begin{figure}[ht]
 	\centering
 	\includegraphics[width=0.85\textwidth]{figures_en/figure_4.pdf}
-	\caption{Generation of the pharmaceutical opinion. The user message combines a summary of the patient record, the expert system alerts and the retrieved guideline passages, each with an identifier. The system prompt defines the role of the model, the limits of the record and the use of the alerts. The model (Qwen3.6-35B-A3B, temperature 0, reasoning enabled, JSON output) returns a short reasoning and one to four typed points. The cited identifiers are replaced by the alerts, documents and lines, and the decision is the most severe point.}
+	\caption{Generation of the pharmaceutical opinion. The user message combines a summary of the patient record, the expert system alerts, the retrieved guideline passages and the SmPC excerpts, each with an identifier. The system prompt defines the role of the model, the limits of the record and the use of the alerts. The model (Qwen3.6-35B-A3B, temperature 0, reasoning enabled, JSON output) returns a short reasoning and one to four typed points. The cited identifiers are replaced by the alerts, documents, SmPCs and lines, and the decision is the most severe point.}
 	\label{fig:generation}
 \end{figure}
 
 \subsection{Implementation}
 
-The pipeline was written in Python. A graphical interface was built with Streamlit for use by pharmacists. It allows users to run the analysis of the records that have not been analysed yet, to read the results, and to open the cited sources at the relevant page. It also allows users to add new guidelines to the document base, and to add expert system rules drafted by the LLM or to delete them. These changes do not require any programming. Finally, the pharmacist can score each opinion from 0 (error or not relevant) to 5 (very relevant). The scores are saved with the patient identifier.
+The pipeline was written in Python. A graphical interface was built with Streamlit for use by pharmacists. It allows users to run the analysis of the records that have not been analysed yet, to read the results, and to open the cited sources at the relevant page or, for an SmPC, its dosage section. It also allows users to add new guidelines to the document base, and to add expert system rules drafted by the LLM or to delete them. These changes do not require any programming. Finally, the pharmacist can score each opinion from 0 (error or not relevant) to 5 (very relevant). The scores are saved with the patient identifier.
 
 % TODO: Evaluation (dataset, reference standard, metrics)
+\subsection{Validation and statistical analysis}
+\subsubsection{Evaluation criteria}
+The evaluation is conducted at two complementary levels: the individual alert level and the prescription level.
+
+
+At the alert level, two criteria are considered. \textbf{Technical accuracy} assesses whether the information provided by an alert is factually correct and supported by the available patient data and relevant clinical or pharmaceutical knowledge. This assessment takes into account the information available for each prescription, including prescribed medications, dosages, and clinical and biological data of the patient. Alerts are classified as technically correct or incorrect.
+
+\textbf{Clinical relevance} assesses whether an alert provides useful information to the pharmacist in the context of prescription review. This criterion focuses on the practical value of the alert, rather than solely on its factual correctness. Therefore, an alert could be considered technically accurate without necessarily being clinically relevant or requiring further action.
+
+At the prescription level, the assessment focuses on whether the prescription requires a pharmaceutical intervention (PI). This evaluation considers the prescription as a whole and is not restricted to the alerts generated by the system. Prescriptions are classified according to whether a PI is considered necessary. 
+
+This prescription-level assessment allows us to evaluate the system's ability to identify prescriptions requiring pharmaceutical intervention by determining the proportion of such prescriptions that generate at least one alert (sensitivity). It also allows us to assess the proportion of prescriptions generating at least one alert that actually require a PI (positive predictive value, PPV), the proportion of prescriptions not requiring a PI that correctly generate no alerts (specificity), and the proportion of prescriptions generating no alerts that do not require a PI (negative predictive value, NPV), thereby providing an indication of the overall relevance of the system's alerts.
+
+\subsubsection{Descriptive analysis of generated alerts}
+A descriptive analysis is performed to characterize the alerts generated by the system. Alerts are categorized according to their source (expert system or retrieval-augmented generation component) and their clinical or pharmaceutical category, such as dosage errors, contraindications, drug–drug interactions, therapeutic duplications, or recommendations based on clinical guidelines.
+
+The number and proportion of alerts in each category are calculated to describe the distribution of alert sources and types. The technical accuracy and clinical relevance of alerts are also examined, including their distribution across alert sources and categories. In addition, the number of alerts generated per prescription is analyzed to characterize the alert burden associated with prescription review.
+
+\subsubsection{Statistical analysis}
+
+Results are reported using descriptive statistics, including absolute frequencies and percentages. Alert-level metrics (technical accuracy and clinical relevance) are calculated using the total number of generated alerts as the denominator. Prescription-level performance metrics (sensitivity, specificity, PPV, and NPV) are calculated using the prescription-level classification described above. Alert distributions are reported according to their source and category.
+
+
+\begin{table}[ht]
+\centering
+\caption{Evaluation metrics and descriptive analyses}
+\label{tab:evaluation_metrics}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Metric / Analysis} & \textbf{Description} \\
+\midrule
+\multicolumn{2}{l}{\textbf{Alert-level evaluation}} \\
+Technical accuracy & Factual reliability of the generated alerts. \\
+Clinical relevance & Practical usefulness of the alerts for the pharmacist. \\
+\midrule
+\multicolumn{2}{l}{\textbf{Prescription-level evaluation}} \\
+Sensitivity & Ability to identify prescriptions requiring pharmaceutical intervention (PI). \\
+Specificity & Ability to avoid generating alerts for prescriptions that do not require a PI. \\
+PPV (Precision) & Proportion of prescriptions generating at least one alert that actually require a PI. \\
+NPV & Proportion of prescriptions generating no alert that do not require a PI. \\
+\midrule
+\multicolumn{2}{l}{\textbf{Descriptive analysis}} \\
+Alert distribution by source & Respective contributions of the expert system and RAG component to alert generation. \\
+Alert distribution by category & Types of problems and recommendations identified by the system. \\
+Accuracy and relevance by source/category & Identification of the strengths and limitations of each component and alert category. \\
+Alerts per prescription & Assessment of the alert burden associated with prescription review. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 
 
 \section{Results}
@@ -214,64 +287,140 @@ The pipeline was written in Python. A graphical interface was built with Streaml
 
 % TODO: Performance results
 
+
+
+\subsection{Performance results}
+
+
+\begin{table}[ht]
+\centering
+\caption{Confusion matrix and prescription-level performance metrics}
+\label{tab:confusion_matrix}
+\begin{tabular}{lrr}
+& \multicolumn{2}{c}{\textbf{System output}} \\
+\cmidrule(lr){2-3}
+\textbf{Reference assessment} & \textbf{At least one alert} & \textbf{No alert} \\
+\midrule
+PI required & TP = 0 (0.0\%) & FN = 0 (0.0\%) \\
+PI not required & FP = 0 (0.0\%) & TN = 0 (0.0\%) \\
+\midrule
+\multicolumn{3}{l}{\textbf{Performance metrics}} \\
+Sensitivity & \multicolumn{2}{r}{0.0\%} \\
+Specificity & \multicolumn{2}{r}{0.0\%} \\
+Positive predictive value (PPV) & \multicolumn{2}{r}{0.0\%} \\
+Negative predictive value (NPV) & \multicolumn{2}{r}{0.0\%} \\
+\midrule
+Total prescriptions evaluated & \multicolumn{2}{r}{300} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{table}[ht]
+\centering
+\caption{Evaluation and distribution of generated alerts according to their category and source}
+\label{tab:alert_evaluation}
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Alert category} & \textbf{Source} & \textbf{Total alerts} & \textbf{Technically accurate} & \textbf{Clinically relevant} \\
+\midrule
+\multirow{3}{*}{Dosage errors}
+& Expert system & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& RAG & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& LLM alone & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& \textbf{Subtotal} & \textbf{0} & \textbf{0 (0.0\%)} & \textbf{0 (0.0\%)} \\
+\midrule
+\multirow{3}{*}{Drug--drug interactions}
+& Expert system & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& RAG & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& LLM alone & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& \textbf{Subtotal} & \textbf{0} & \textbf{0 (0.0\%)} & \textbf{0 (0.0\%)} \\
+\midrule
+\multirow{3}{*}{Contraindications}
+& Expert system & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& RAG & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& LLM alone & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& \textbf{Subtotal} & \textbf{0} & \textbf{0 (0.0\%)} & \textbf{0 (0.0\%)} \\
+\midrule
+\multirow{3}{*}{Therapeutic duplications}
+& Expert system & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& RAG & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& LLM alone & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& \textbf{Subtotal} & \textbf{0} & \textbf{0 (0.0\%)} & \textbf{0 (0.0\%)} \\
+\midrule
+\multirow{3}{*}{Missing or inappropriate treatment}
+& Expert system & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& RAG & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& LLM alone & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& \textbf{Subtotal} & \textbf{0} & \textbf{0 (0.0\%)} & \textbf{0 (0.0\%)} \\
+\midrule
+\multirow{3}{*}{Guideline-based recommendations}
+& Expert system & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& RAG & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& LLM alone & 0 & 0 (0.0\%) & 0 (0.0\%) \\
+& \textbf{Subtotal} & \textbf{0} & \textbf{0 (0.0\%)} & \textbf{0 (0.0\%)} \\
+\midrule
+\textbf{Grand total} & & \textbf{0} & \textbf{0 (0.0\%)} & \textbf{0 (0.0\%)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+
+\begin{table}[ht]
+\centering
+\caption{Complementarity of system components in detecting prescriptions requiring pharmaceutical intervention}
+\label{tab:component_complementarity}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Detection pattern} & \textbf{Number (n)} & \textbf{Percentage (\%)} \\
+\midrule
+\multicolumn{3}{l}{\textbf{Single-component detection}} \\
+\quad Expert system only & 0 & 0.0 \\
+\quad RAG only & 0 & 0.0 \\
+\quad LLM alone only & 0 & 0.0 \\
+\midrule
+\multicolumn{3}{l}{\textbf{Multiple-component detection}} \\
+\quad Expert system + RAG & 0 & 0.0 \\
+\quad Expert system + LLM alone & 0 & 0.0 \\
+\quad RAG + LLM alone & 0 & 0.0 \\
+\quad All three components & 0 & 0.0 \\
+\midrule
+\textbf{Not detected by any component} & 0 & 0.0 \\
+\midrule
+\textbf{Total prescriptions requiring a PI} & \textbf{0} & \textbf{100.0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+
+
+
 \subsection{Graphical interface}
+Figure~\ref{SI-fig:interface_list} shows the main screen of the interface. The top of the screen gives the number of records and of analysed records, the number of records for each decision (interventions, verifications, monitoring and validations), and the number of errors and of records not yet analysed. Records can be filtered by status and searched by patient identifier or drug name. Records that need an action are shown first.
 
-Figure~\ref{fig:interface_list} shows the main screen of the interface. The top of the screen gives the number of records and of analysed records, the number of records for each decision (interventions, verifications, monitoring and validations), and the number of errors and of records not yet analysed. Records can be filtered by status and searched by patient identifier or drug name. Records that need an action are shown first.
+For each patient, the interface shows the patient profile, the laboratory values, the prescription, the decision and the points of the opinion, each with its sources (Figure~\ref{SI-fig:interface_patient}). Abnormal laboratory values and the prescription lines that the model proposes to modify are shown in red. Each expert system alert can be opened to read its level, its message and the recommended action (Figure~\ref{SI-fig:interface_alert}).
 
-For each patient, the interface shows the patient profile, the laboratory values, the prescription, the decision and the points of the opinion, each with its sources (Figure~\ref{fig:interface_patient}). Abnormal laboratory values and the prescription lines that the model proposes to modify are shown in red. Each expert system alert can be opened to read its level, its message and the recommended action (Figure~\ref{fig:interface_alert}).
+Each cited source can be opened with one click. The PDF is then shown at the page cited by the model (Figure~\ref{SI-fig:interface_source}). An SmPC source opens the dosage section of the product. This allows the pharmacist to check quickly the information used by the model.
 
-Each cited source can be opened with one click. The PDF is then shown at the page cited by the model (Figure~\ref{fig:interface_source}). This allows the pharmacist to check quickly the information used by the model.
+A second page shows the hospital rules of the expert system (Figure~\ref{SI-fig:interface_rules}). The pharmacist writes a request in natural language to draft a new rule. Each saved rule is shown with its alert message and the conditions that trigger it, and can be deleted. A third page lists the indexed guidelines with their number of passages (Figure~\ref{SI-fig:interface_documents}). New PDF documents can be uploaded and indexed from this page.
+% Interface screenshots moved to the separate Supporting Information PDF
 
-A second page shows the hospital rules of the expert system (Figure~\ref{fig:interface_rules}). The pharmacist writes a request in natural language to draft a new rule. Each saved rule is shown with its alert message and the conditions that trigger it, and can be deleted. A third page lists the indexed guidelines with their number of passages (Figure~\ref{fig:interface_documents}). New PDF documents can be uploaded and indexed from this page.
-
-\begin{figure}[ht]
-	\centering
-	\includegraphics[width=\textwidth]{screenshots/screenshot1.png}
-	\caption{Main screen of the graphical interface. The top of the screen gives the number of records for each decision. The records can be filtered by decision and searched by patient identifier or drug name.}
-	\label{fig:interface_list}
-\end{figure}
-
-\begin{figure}[ht]
-	\centering
-	\includegraphics[width=\textwidth]{screenshots/screenshot2.png}
-	\caption{Record of one patient. The interface shows the patient profile, the laboratory values, the prescription and the pharmaceutical opinion with its sources. Abnormal laboratory values and the line to modify are shown in red.}
-	\label{fig:interface_patient}
-\end{figure}
-
-\begin{figure}[ht]
-	\centering
-	\includegraphics[width=\textwidth]{screenshots/screenshot6.png}
-	\caption{Display of an expert system alert. The alert gives its level, its message, the recommended action and the prescription lines involved.}
-	\label{fig:interface_alert}
-\end{figure}
-
-\begin{figure}[ht]
-	\centering
-	\includegraphics[width=\textwidth]{screenshots/screenshot5.png}
-	\caption{Display of a guideline document. Clicking on a reference opens the document at the page cited by the model.}
-	\label{fig:interface_source}
-\end{figure}
-
-\begin{figure}[ht]
-	\centering
-	\includegraphics[width=\textwidth]{screenshots/screenshot3.png}
-	\caption{Page of the expert system rules. A new rule is drafted by the LLM from a request in natural language. Each saved rule is shown with its alert message and the conditions that trigger it.}
-	\label{fig:interface_rules}
-\end{figure}
-
-\begin{figure}[ht]
-	\centering
-	\includegraphics[width=\textwidth]{screenshots/screenshot4.png}
-	\caption{Page of the guideline documents. The page lists the indexed documents with their number of passages, and allows users to add and index new PDF documents.}
-	\label{fig:interface_documents}
-\end{figure}
 
 
 \section{Discussion}
+
+% parler du système de règles expert facilité par la création de règles via LLM et le système clips
+
+% interprétabilité : avantage par rapport au systèmes IA qui se basent sur des modèles de classification -> le RAG+LLM permet de l'explicabilité
+
 \section{conclusion}
 % TODO: Conclusion
 
-% \bibliographystyle{unsrtnat}
-% \bibliography{references}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
 
 \end{document}

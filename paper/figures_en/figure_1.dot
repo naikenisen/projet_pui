@@ -8,6 +8,7 @@ digraph architecture {
     base     [label=<<B>RAG_Docs/</B><BR/><FONT POINT-SIZE="8.5">guidelines (PDF)</FONT>>];
     patients [shape=note, label=<<B>dataset/</B><BR/><FONT POINT-SIZE="8.5">one JSON file per patient</FONT>>];
     chroma   [shape=cylinder, label=<<B>chroma_db/</B><BR/><FONT POINT-SIZE="8.5">vector index</FONT>>];
+    rcp_docs [label=<<B>RCP/</B><BR/><FONT POINT-SIZE="8.5">ANSM SmPC, dosage section 4.2</FONT>>];
     decision [shape=note, label=<<B>LLM decision</B><BR/><FONT POINT-SIZE="8.5">decision, points, sources</FONT>>];
     base_clp           [shape=note, label=<<B>base.clp</B><BR/><FONT POINT-SIZE="8.5">fact model, dose rules</FONT>>];
     generic_rules      [shape=note, label=<<B>generic_rules.clp</B><BR/><FONT POINT-SIZE="8.5">interactions (ANSM, DDI-Predictor)</FONT>>];
@@ -18,19 +19,20 @@ digraph architecture {
     indexing [label=<<B>indexing.py</B>>];
     main       [label=<<B>main.py</B><BR/><FONT POINT-SIZE="8.5">orchestration</FONT>>];
     retrieval      [label=<<B>retrieval.py</B><BR/><FONT POINT-SIZE="8.5">guideline passages</FONT>>];
+    rcp        [label=<<B>rcp.py</B><BR/><FONT POINT-SIZE="8.5">SmPC of ongoing drugs</FONT>>];
     kbs        [label=<<B>kbs.py</B><BR/><FONT POINT-SIZE="8.5">KBS alerts</FONT>>];
     generation [label=<<B>generation.py</B>>];
     create_rule [label=<<B>create_rule.py</B><BR/><FONT POINT-SIZE="8.5">new KBS rules (LLM)</FONT>>];
 
     { rank=same; base; patients; create_rule; }
-    { rank=same; indexing; main; base_clp; generic_rules; personalized_rules; statistical_rules; }
-    { rank=same; chroma; retrieval; kbs; }
+    { rank=same; indexing; main; rcp_docs; base_clp; generic_rules; personalized_rules; statistical_rules; }
+    { rank=same; chroma; retrieval; rcp; kbs; }
 
     // Invisible edges keep the vertical order: RAG on top, rules at the bottom
     edge [style=invis];
     base -> patients -> create_rule;
-    indexing -> main -> base_clp -> generic_rules -> personalized_rules -> statistical_rules;
-    chroma -> retrieval -> kbs;
+    indexing -> main -> rcp_docs -> base_clp -> generic_rules -> personalized_rules -> statistical_rules;
+    chroma -> retrieval -> rcp -> kbs;
     edge [style=solid];
 
     base -> indexing -> chroma;
@@ -39,9 +41,12 @@ digraph architecture {
     patients -> main;
     main -> generation;
     main -> retrieval;
+    main -> rcp;
     main -> kbs;
     retrieval -> generation;
+    rcp -> generation;
     kbs -> generation;
+    rcp_docs -> rcp [style=dashed, label="read"];
     create_rule -> personalized_rules [label="new rule"];
     base_clp -> kbs [style=dashed];
     generic_rules -> kbs [style=dashed];

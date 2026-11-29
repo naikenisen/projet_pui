@@ -237,6 +237,7 @@ digraph architecture {
     base     [label=<<B>RAG_Docs/</B><BR/><FONT POINT-SIZE="8.5">référentiels (PDF)</FONT>>];
     patients [shape=note, label=<<B>dataset/</B><BR/><FONT POINT-SIZE="8.5">un fichier JSON par patient</FONT>>];
     chroma   [shape=cylinder, label=<<B>chroma_db/</B><BR/><FONT POINT-SIZE="8.5">index vectoriel</FONT>>];
+    rcp_docs [label=<<B>RCP/</B><BR/><FONT POINT-SIZE="8.5">RCP de l'ANSM, rubrique 4.2</FONT>>];
     decision [shape=note, label=<<B>Décision du LLM</B><BR/><FONT POINT-SIZE="8.5">décision, points, sources</FONT>>];
     base_clp           [shape=note, label=<<B>base.clp</B><BR/><FONT POINT-SIZE="8.5">modèle des faits, règles de dose</FONT>>];
     generic_rules      [shape=note, label=<<B>generic_rules.clp</B><BR/><FONT POINT-SIZE="8.5">interactions (ANSM, DDI-Predictor)</FONT>>];
@@ -246,19 +247,20 @@ digraph architecture {
     indexing [label=<<B>indexing.py</B>>];
     main       [label=<<B>main.py</B><BR/><FONT POINT-SIZE="8.5">orchestration</FONT>>];
     retrieval      [label=<<B>retrieval.py</B><BR/><FONT POINT-SIZE="8.5">passages des référentiels</FONT>>];
+    rcp        [label=<<B>rcp.py</B><BR/><FONT POINT-SIZE="8.5">RCP des lignes en cours</FONT>>];
     kbs        [label=<<B>kbs.py</B><BR/><FONT POINT-SIZE="8.5">alertes du KBS</FONT>>];
     generation [label=<<B>generation.py</B>>];
     create_rule [label=<<B>create_rule.py</B><BR/><FONT POINT-SIZE="8.5">nouvelles règles KBS (LLM)</FONT>>];
 
     { rank=same; base; patients; create_rule; }
-    { rank=same; indexing; main; base_clp; generic_rules; personalized_rules; }
-    { rank=same; chroma; retrieval; kbs; }
+    { rank=same; indexing; main; rcp_docs; base_clp; generic_rules; personalized_rules; }
+    { rank=same; chroma; retrieval; rcp; kbs; }
 
     // Invisible edges keep the vertical order: RAG on top, rules at the bottom
     edge [style=invis];
     base -> patients -> create_rule;
-    indexing -> main -> base_clp -> generic_rules -> personalized_rules;
-    chroma -> retrieval -> kbs;
+    indexing -> main -> rcp_docs -> base_clp -> generic_rules -> personalized_rules;
+    chroma -> retrieval -> rcp -> kbs;
     edge [style=solid];
 
     base -> indexing -> chroma;
@@ -267,9 +269,12 @@ digraph architecture {
     patients -> main;
     main -> generation;
     main -> retrieval;
+    main -> rcp;
     main -> kbs;
     retrieval -> generation;
+    rcp -> generation;
     kbs -> generation;
+    rcp_docs -> rcp [style=dashed, label="lecture"];
     create_rule -> personalized_rules [label="nouvelle règle"];
     base_clp -> kbs [style=dashed];
     generic_rules -> kbs [style=dashed];
@@ -605,6 +610,31 @@ digraph retrieval_llm_search {
   \taggeddiagram{presentation_figure_2e}{B}
 \end{frame}
 
+\begin{frame}{Résumés des caractéristiques du produit (RCP)}
+  \heading{12\,046 RCP de l'ANSM, rubrique 4.2 seulement}
+  \small
+  \texttt{rcp.py} retrouve le RCP de chaque ligne en cours à partir du libellé :
+  \begin{itemize}
+    \setlength{\itemsep}{0.3em}
+    \item \structure{\textbf{Candidats}} : fichiers dont le nom contient toutes les substances actives, ou la marque.
+    \item \structure{\textbf{Classement}} : marque présente, puis nombre de mots communs (DCI, marque, dosages).
+    \item \structure{\textbf{Sortie}} : la posologie complète du meilleur RCP, envoyée au LLM en extrait [C$_i$].
+  \end{itemize}
+  \vspace{0.6em}
+  \centering
+  \scriptsize
+  \renewcommand{\arraystretch}{1.4}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{>{\ttfamily}l c >{\ttfamily}l}
+    \toprule
+    \normalfont\textbf{Libellé prescrit} & & \normalfont\textbf{Fichier RCP} \\
+    \midrule
+    LORAZEPAM 1 MG (TEMESTA), CPR SÉC & $\rightarrow$ & 67917629\_temesta\_1\_mg\_\dots.md \\
+    MIRTAZAPINE 15 MG (LABO ARROW), CPR ORODISP & $\rightarrow$ & 62485126\_mirtazapine\_arrow\_\dots.md \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
 \begin{filecontents*}[overwrite]{presentation_figure_3a.dot}
 // Figure 3a : KBS, the three steps from the patient JSON to the alerts
 digraph kbs_steps {
@@ -810,7 +840,8 @@ digraph generation {
     record  [label=<<B>Dossier patient</B><BR/>JSON : patient + traitements>];
     alerts  [label=<<B>Alertes A</B><BR/><FONT POINT-SIZE="8.5">KBS</FONT>>];
     context [label=<<B>Contexte documentaire</B><BR/><FONT POINT-SIZE="8.5">récupération (RAG)</FONT>>];
-    { rank=same; record; alerts; context; }
+    rcps    [label=<<B>Extraits de RCP C</B><BR/><FONT POINT-SIZE="8.5">rcp.py : rubrique 4.2</FONT>>];
+    { rank=same; record; alerts; context; rcps; }
 
     node [shape=box, style="rounded,filled", fillcolor="#E9EEF4"];
 
@@ -819,6 +850,7 @@ digraph generation {
         <TR><TD ALIGN="LEFT">rôle : pharmacien clinicien hospitalier français</TD></TR>
         <TR><TD ALIGN="LEFT">pas de diagnostic dans le dossier : chaque point s'appuie sur un fait,</TD></TR>
         <TR><TD ALIGN="LEFT">une alerte ou un extrait</TD></TR>
+        <TR><TD ALIGN="LEFT">doses vérifiées avec les extraits de RCP</TD></TR>
         <TR><TD ALIGN="LEFT">niveaux d'alerte ANSM (CI, ASDEC, PE, APEC) :</TD></TR>
         <TR><TD ALIGN="LEFT">une alerte seule ne justifie jamais une intervention</TD></TR>
         <TR><TD ALIGN="LEFT">contrôles de cohérence avec la biologie et les dates</TD></TR>
@@ -828,19 +860,20 @@ digraph generation {
     llm [label=<<B>1. Inférence du modèle de langage</B><BR/>Qwen3.6-35B-A3B (via OpenRouter)<BR/><FONT POINT-SIZE="8.5">température 0 · raisonnement activé · ≤ 12 000 jetons · sortie JSON</FONT>>];
     { rank=same; llm; prompt; }
 
-    post [label=<<B>2. Post-traitement</B><BR/>lecture du JSON · identifiants [A] / [R] → alertes et documents<BR/>identifiants [L] → lignes à modifier (interventions seulement)<BR/>décision = point le plus grave>];
+    post [label=<<B>2. Post-traitement</B><BR/>lecture du JSON · identifiants [A] / [R] / [C] → alertes, documents et RCP<BR/>identifiants [L] → lignes à modifier (interventions seulement)<BR/>décision = point le plus grave>];
 
     output [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#3A3A3A" BGCOLOR="#FFFFFF">
         <TR><TD COLSPAN="2" ALIGN="LEFT" BGCOLOR="#F2F2F2"><B>Avis pharmaceutique</B></TD></TR>
         <TR><TD ALIGN="LEFT"><I>décision</I></TD><TD ALIGN="LEFT">INTERVENTION PHARMACEUTIQUE  &gt;  VÉRIFICATION  &gt;<BR ALIGN="LEFT"/>SURVEILLANCE PROPOSÉE  &gt;  PATIENT VALIDÉ<BR ALIGN="LEFT"/></TD></TR>
         <TR><TD ALIGN="LEFT"><I>raisonnement</I></TD><TD ALIGN="LEFT">3 à 6 phrases</TD></TR>
         <TR><TD ALIGN="LEFT"><I>points</I></TD><TD ALIGN="LEFT">1 à 4, chacun avec un type, une proposition courte (≤ 40 mots),<BR ALIGN="LEFT"/>ses sources et les lignes à modifier<BR ALIGN="LEFT"/></TD></TR>
-        <TR><TD ALIGN="LEFT"><I>sources</I></TD><TD ALIGN="LEFT">alertes du KBS et « fichier.pdf, page p »,<BR ALIGN="LEFT"/>ou vide (connaissances du modèle seules)<BR ALIGN="LEFT"/></TD></TR>
+        <TR><TD ALIGN="LEFT"><I>sources</I></TD><TD ALIGN="LEFT">alertes du KBS, « fichier.pdf, page p » et RCP,<BR ALIGN="LEFT"/>ou vide (connaissances du modèle seules)<BR ALIGN="LEFT"/></TD></TR>
         </TABLE>>];
 
     record -> llm;
     alerts -> llm [label=" rôle utilisateur"];
     context -> llm;
+    rcps -> llm;
     prompt -> llm [label="rôle système"];
     llm -> post;
     post -> output;
