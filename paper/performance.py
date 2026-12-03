@@ -335,7 +335,8 @@ def plot_complementarity(bar_ax, matrix_ax, counts: dict[str, int]) -> None:
         spine.set_visible(False)
 
 
-# A4 page, figure 183 mm wide (Nature double column), lowercase bold panel letters
+# Drawn on an A4 page, 183 mm wide (Nature double column), with lowercase bold panel letters;
+# the white margins are cropped so that the figure can fill a page of the manuscript
 def draw_figure(inference: dict, labels: dict, alerts: list[dict], flagged_patients: set[str]) -> None:
     counts = confusion_counts(labels, flagged_patients)
     figure = plt.figure(figsize=(210 * MM, 297 * MM))
@@ -368,7 +369,7 @@ def draw_figure(inference: dict, labels: dict, alerts: list[dict], flagged_patie
         figure.text(box.x0 - 0.1 if letter in "aceg" else box.x0 - 0.06, box.y1 + 0.012, letter,
                     fontsize=8, fontweight="bold", va="bottom")
     FIGURE_PATH.parent.mkdir(exist_ok=True)
-    figure.savefig(FIGURE_PATH)
+    figure.savefig(FIGURE_PATH, bbox_inches="tight", pad_inches=0.04)
     plt.close(figure)
 
 
