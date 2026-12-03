@@ -1,0 +1,764 @@
+{
+  "196468462": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Non"
+      },
+      "1": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "263895806": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "271460875": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "303751070": {
+    "points": {
+      "0": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "322098771": {
+    "points": {
+      "0": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "329659952": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "375293257": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "412039525": {
+    "points": {
+      "0": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Non"
+      },
+      "1": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Non"
+      },
+      "2": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "480525540": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      },
+      "1": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Non"
+      }
+    },
+    "ip": "IP"
+  },
+  "488999228": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "497680048": {
+    "points": {
+      "0": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "517750777": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "528318230": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "579935593": {
+    "points": {
+      "0": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "614393221": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "630203274": {
+    "points": {},
+    "ip": "IP"
+  },
+  "647634078": {
+    "points": {
+      "0": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Non"
+      }
+    },
+    "ip": "IP"
+  },
+  "648140253": {
+    "points": {
+      "0": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Non"
+      },
+      "1": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "654999333": {
+    "points": {
+      "0": {
+        "clinically_relevant": "Oui",
+        "technically_correct": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "680276532": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "687514307": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "690075428": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      },
+      "1": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "747811581": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "756492682": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      },
+      "1": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "811043581": {
+    "points": {}
+  },
+  "828543919": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "863571682": {
+    "points": {
+      "0": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "893475222": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "909518111": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "913103522": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "914899591": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "926052797": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "928698670": {
+    "points": {}
+  },
+  "932075330": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "940080394": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      },
+      "1": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "949785382": {
+    "points": {
+      "0": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "993155124": {
+    "points": {}
+  },
+  "244351933": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "286696548": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "294039520": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "324536854": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      },
+      "1": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "341009316": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "399995199": {
+    "points": {
+      "0": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "410818556": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "495154049": {
+    "points": {}
+  },
+  "509890874": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "532789292": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Non"
+      },
+      "1": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "537169025": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "602176538": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      },
+      "1": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "635005823": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "733559143": {
+    "points": {}
+  },
+  "773859746": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "781462809": {
+    "points": {
+      "0": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "790831704": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "804084743": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "823611029": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "830108194": {
+    "points": {}
+  },
+  "856910319": {
+    "points": {
+      "0": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "871315937": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "871627687": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "935124197": {
+    "points": {}
+  },
+  "976462208": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "152256183": {
+    "points": {}
+  },
+  "222061704": {
+    "points": {}
+  },
+  "300363318": {
+    "points": {}
+  },
+  "327567797": {
+    "points": {}
+  },
+  "341241241": {
+    "points": {}
+  },
+  "364767641": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "409372648": {
+    "points": {}
+  },
+  "435195185": {
+    "points": {}
+  },
+  "442232515": {
+    "points": {}
+  },
+  "464769485": {
+    "points": {}
+  },
+  "505614852": {
+    "points": {
+      "0": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "508604681": {
+    "points": {
+      "0": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Non"
+      }
+    }
+  },
+  "642704299": {
+    "points": {}
+  },
+  "665118877": {
+    "points": {}
+  },
+  "686467232": {
+    "points": {}
+  },
+  "775162613": {
+    "points": {},
+    "ip": "IP"
+  },
+  "852632028": {
+    "points": {}
+  },
+  "904388262": {
+    "points": {}
+  },
+  "909608397": {
+    "points": {}
+  },
+  "929880438": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      },
+      "1": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    },
+    "ip": "IP"
+  },
+  "941230029": {
+    "points": {}
+  },
+  "972261055": {
+    "points": {}
+  },
+  "176770436": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "192150596": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "209255986": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "251392759": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "290350647": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "291241384": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "300769776": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "406056486": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "420947574": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "441415461": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "443524749": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "471752762": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "638956646": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "673131025": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "687580644": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "691790038": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "953004039": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  },
+  "957858663": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui"
+      }
+    }
+  }
+}

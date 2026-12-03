@@ -356,32 +356,38 @@ def plot_alerts_by_category(ax, alerts: list[dict]) -> None:
     ax.set_title("Alerts by category and source", loc="left")
 
 
+# Category x source matrix of both criteria; "All" is the category subtotal, each alert counted once
 def plot_quality_by_category(ax, alerts: list[dict]) -> None:
-    keys = [("correct", "Technically\naccurate"), ("relevant", "Clinically\nrelevant")]
-    values = np.full((len(CATEGORIES), len(keys)), np.nan)
+    groups = COMPONENTS + ["All"]
+    criteria = [("correct", "Technically accurate"), ("relevant", "Clinically relevant")]
+    columns = [(key, group) for key, _ in criteria for group in groups]
+    values = np.full((len(CATEGORIES), len(columns)), np.nan)
     for row, category in enumerate(CATEGORIES):
-        category_alerts = [a for a in alerts if a["category"] == category]
-        for column, (key, _) in enumerate(keys):
-            if category_alerts:
-                count = sum(a[key] for a in category_alerts)
-                values[row, column] = 100 * count / len(category_alerts)
-                text = f"{values[row, column]:.0f}%\n({count}/{len(category_alerts)})"
-            else:
-                text = "no alert"
-            ax.text(column, row, text, ha="center", va="center", fontsize=5.5, linespacing=1.2,
-                    color=INK if category_alerts else SECONDARY_INK)
+        for column, (key, group) in enumerate(columns):
+            cell_alerts = [a for a in alerts
+                           if a["category"] == category and (group == "All" or group in a["components"])]
+            if not cell_alerts:
+                ax.text(column, row, "–", ha="center", va="center", fontsize=5, color=SECONDARY_INK)
+                continue
+            count = sum(a[key] for a in cell_alerts)
+            values[row, column] = 100 * count / len(cell_alerts)
+            ax.text(column, row, f"{values[row, column]:.0f}%\n{count}/{len(cell_alerts)}", ha="center",
+                    va="center", fontsize=5, linespacing=1.15, fontweight="bold" if group == "All" else "normal")
     colour_map = PASTEL_BLUES.copy()
     colour_map.set_bad(NEUTRAL)
     ax.imshow(np.ma.masked_invalid(values), cmap=colour_map, vmin=0, vmax=100, aspect="auto")
     for line in np.arange(0.5, len(CATEGORIES) - 0.5):
-        ax.axhline(line, color="white", linewidth=2)
-    ax.axvline(0.5, color="white", linewidth=2)
-    ax.set_xticks(range(len(keys)), [name for _, name in keys])
-    ax.set_yticks([])
+        ax.axhline(line, color="white", linewidth=1.5)
+    for line in np.arange(0.5, len(columns) - 0.5):
+        ax.axvline(line, color="white", linewidth=4 if line == len(groups) - 0.5 else 1.5)
+    for index, (_, name) in enumerate(criteria):
+        ax.text(index * len(groups) + (len(groups) - 1) / 2, -0.7, name, ha="center", va="bottom", fontsize=6)
+    ax.set_xticks(range(len(columns)), ["Expert\nsystem", "RAG", "LLM\nalone", "All"] * len(criteria), fontsize=5)
+    ax.set_yticks(range(len(CATEGORIES)), [textwrap.fill(c.replace("--", "–"), 20) for c in CATEGORIES])
     ax.tick_params(length=0)
     for spine in ax.spines.values():
         spine.set_visible(False)
-    ax.set_title("Alert quality by category (rows as in e)", loc="left")
+    ax.set_title("Alert quality by category and source", loc="left", pad=14)
 
 
 # UpSet plot: bars of the component combinations above a matrix of the components involved
