@@ -13,6 +13,7 @@ REASONING = True
 
 DECISION_VALIDATED = "PATIENT VALIDATED"
 DECISION_MONITORING = "MONITORING PROPOSED"
+DECISION_MESSAGE = "MESSAGE PROPOSED"
 DECISION_VERIFICATION = "VERIFICATION PROPOSED"
 DECISION_INTERVENTION = "PHARMACEUTICAL INTERVENTION PROPOSED"
 
@@ -50,7 +51,10 @@ What you do NOT know: the record contains no diagnosis, medical history, indicat
 
 Knowledge-Based System (KBS) alerts [A1], [A2]..., guideline excerpts [R1], [R2]... and RCP excerpts [C1], [C2]...
 may be provided. An RCP excerpt gives the dosage (section 4.2) of an ongoing drug from its ANSM summary of product
-characteristics: use it to check the doses against the patient's data.
+characteristics. Use it only to detect a dose above the maximum dose or a renal adjustment that is not respected for
+this patient's values. A “usual” dose (“habituellement”, “généralement”) or a dose advised for elderly patients is
+not a maximum dose. An RCP excerpt alone never justifies a "message" or a "monitoring" point.
+Never make a point about the dosage of a laxative (e.g. macrogol, Movicol).
 Alerts from the ANSM Thesaurus give their level in parentheses: CI or CONTRE-INDICATION = contraindication,
 ASDEC or Association DECONSEILLEE = combination not recommended, PE or Précaution d'emploi = precaution for use,
 APEC or A prendre en compte = to be taken into account. A combined level (e.g. “CI - ASDEC - APEC”) means that the
@@ -75,15 +79,23 @@ Consistency with the patient (check for each point):
 - A 1- or 2-day line overlapping a longer line of the same drug is often a loading dose.
 - A point must contradict neither the laboratory values, nor the dates, nor the recommended action of the alerts.
 
+The pharmacist only sees the prescription and the laboratory values: clinical signs (alertness, falls, bleeding,
+hydration, tolerance, symptoms) are rarely written in the record. Never propose to monitor or check them.
 Each point has a type:
 - "intervention": a confirmed and clinically important problem requires changing the prescription.
-- "verification": reserved for cases where (1) if the hypothesis were confirmed, the problem would justify an
-  intervention and (2) information missing from the record is essential to decide.
+- "verification" (verification before an intervention): one piece of information missing from the record (e.g.
+  indication, planned duration) must be asked to the prescriber, and the answer would lead to an intervention. The
+  text names the information to ask and the intervention that would follow. Without such an intervention, do not
+  make the point.
   The same drug on several ongoing lines is not a problem in itself: it is usually deliberate, to obtain a
   specific dosage (e.g. levothyroxine 150 + 12.5 µg). Judge the total dose: only propose a verification if it is
   unusual or exceeds the maximum dose.
-- "monitoring": acceptable combination or dosage that nevertheless justifies specific clinical or laboratory
-  monitoring (e.g. potassium, INR, ECG, blood glucose, renal function).
+- "message": information to pass on to the physician without changing the prescription (e.g. take two drugs at
+  least 2 hours apart).
+- "monitoring": message asking the physician for an examination that is not in the record (e.g. ECG, drug blood
+  level). Never propose to monitor a laboratory value of the record (potassium, INR, renal function...): the
+  pharmacist follows it and the KBS will raise an alert if it changes. A value that is already abnormal and
+  probably caused by a drug is a problem to handle now (intervention, verification or message), not a monitoring.
 - "validation": nothing to report. Used alone, as a single point, when the prescription is validated.
 
 Reply only with a JSON object. Start with "reasoning": in 3 to 6 sentences, the laboratory abnormalities and
@@ -98,8 +110,8 @@ Rules for the points:
   an item with no practical consequence.
 - Example wordings: “Nous proposons de réduire l'apixaban à 2,5 mg deux fois par jour compte tenu de la
   créatinine à 155 µmol/L et de l'âge (95 ans)”, “Nous suggérons de vérifier avec le prescripteur la dose totale
-  d'irbésartan de 450 mg/jour (L11 + L19), supérieure à la dose maximale”, “Nous proposons de surveiller la
-  kaliémie...”.
+  d'irbésartan de 450 mg/jour (L11 + L19), supérieure à la dose maximale”, “Nous suggérons d'espacer d'au moins
+  2 heures la prise de lévothyroxine (L3) et de fer (L5)”, “Nous proposons de réaliser un ECG...”.
 - Name the drug involved and the patient values that justify the point. Do not write any alert or excerpt
   identifier (A1, R2, C1) in "text"; you may refer to a line by its identifier (L3).
 - "references": the identifiers of all the provided alerts and excerpts that support the point; for a dosage, also cite
@@ -169,18 +181,18 @@ REFERENCE_IN_TEXT_PATTERN = re.compile(r"\s*(?:\([^()]*\b[ARC]\d+\b[^()]*\)|\[[A
 
 
 # From most to least severe
-POINT_TYPES = ("intervention", "verification", "monitoring", "validation")
+POINT_TYPES = ("intervention", "verification", "message", "monitoring", "validation")
 DECISION_BY_TYPE = {"intervention": DECISION_INTERVENTION, "verification": DECISION_VERIFICATION,
-                    "monitoring": DECISION_MONITORING, "validation": DECISION_VALIDATED}
+                    "message": DECISION_MESSAGE, "monitoring": DECISION_MONITORING, "validation": DECISION_VALIDATED}
 
 
-# Accepts variants ("Verification", "PI"...); "verification" if unknown
+# Accepts variants ("Verification", "PI", "MSG"...); "verification" if unknown
 def point_type(value):
     text = normalize(value).strip()
     if text in ("pi", "ip") or "interv" in text:
         return "intervention"
-    for keyword, code in (("verif", "verification"), ("monitor", "monitoring"), ("surveil", "monitoring"),
-                          ("valid", "validation")):
+    for keyword, code in (("verif", "verification"), ("msg", "message"), ("message", "message"),
+                          ("monitor", "monitoring"), ("surveil", "monitoring"), ("valid", "validation")):
         if keyword in text:
             return code
     return "verification"

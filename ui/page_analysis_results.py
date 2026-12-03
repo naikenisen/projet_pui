@@ -28,7 +28,11 @@ def render_page():
 
 
 # Records needing an action come first
-STATUS_ORDER = {"intervention": 0, "verification": 1, "monitoring": 2, "error": 3, "not_analysed": 4, "validated": 5}
+STATUS_ORDER = {"intervention": 0, "verification": 1, "message": 2, "monitoring": 3, "error": 4, "not_analysed": 5,
+                "validated": 6}
+# IP count: intervention and verification before IP; validated count: message, monitoring and validated
+IP_STATUSES = {"intervention", "verification"}
+VALIDATED_STATUSES = {"message", "monitoring", "validated"}
 
 
 # Page state, rebuilt from the files on every run
@@ -92,10 +96,8 @@ def _indicators(state):
     <div class="indicators">
       <div class="indicator"><div class="value">{len(state.patients)}</div><div class="name">Dossiers</div></div>
       <div class="indicator"><div class="value">{len(state.patients) - counts["not_analysed"]}</div><div class="name">Analysés</div></div>
-      <div class="indicator orange"><div class="value">{counts["intervention"]}</div><div class="name">Interventions</div></div>
-      <div class="indicator purple"><div class="value">{counts["verification"]}</div><div class="name">Vérifications</div></div>
-      <div class="indicator blue"><div class="value">{counts["monitoring"]}</div><div class="name">Surveillances</div></div>
-      <div class="indicator green"><div class="value">{counts["validated"]}</div><div class="name">Validés</div></div>
+      <div class="indicator orange"><div class="value">{sum(counts[c] for c in IP_STATUSES)}</div><div class="name">IP (IP + vérif. avant IP)</div></div>
+      <div class="indicator green"><div class="value">{sum(counts[c] for c in VALIDATED_STATUSES)}</div><div class="name">Validés (MSG + surveillance)</div></div>
       <div class="indicator red"><div class="value">{counts["error"]}</div><div class="name">Erreurs</div></div>
       <div class="indicator"><div class="value">{counts["not_analysed"]}</div><div class="name">Non analysés</div></div>
     </div>
@@ -121,10 +123,8 @@ def _run_analysis(state):
 # Filter code: (label, statuses shown; None = all)
 FILTERS = {
     "all": ("Tous", None),
-    "intervention": ("Interventions", {"intervention"}),
-    "verification": ("Vérifications", {"verification"}),
-    "monitoring": ("Surveillances", {"monitoring"}),
-    "validated": ("Validés", {"validated"}),
+    "ip": ("IP", IP_STATUSES),
+    "validated": ("Validés", VALIDATED_STATUSES),
     "others": ("Non analysés / erreurs", {"not_analysed", "error"}),
 }
 
@@ -172,22 +172,32 @@ def _render_list(state, shown):
             _patient_row(state, record)
 
 
+# Colour of the patient in the list: red with an IP or a verification before IP, green otherwise
+def list_colour(code):
+    if code in IP_STATUSES:
+        return "ip-group"
+    if code in VALIDATED_STATUSES:
+        return "validated-group"
+    return code
+
+
 # HTML row covered by an invisible button that opens the record
 def _patient_row(state, record):
     patient = record["patient"]
     patient_id = patient["id"]
     result = state.results.get(patient_id) or {}
     code, state_label = status(state.results.get(patient_id))
+    colour = list_colour(code)
     cells = [
         f"<b>{html.escape(patient_id)}</b>",
-        f'<span class="status {code}">{html.escape(state_label)}</span>',
+        f'<span class="status {colour}">{html.escape(state_label)}</span>',
         f"{patient['age']} ans" if patient.get("age") is not None else "—",
         str(len(record["treatments"])),
         str(len(result.get("alerts", []))) if result.get("alerts") else "—",
         html.escape(result.get("date", "")) or "—",
     ]
     with st.container(key=f"row-{patient_id}", gap=None):
-        st.markdown('<div class="patient-row">' + "".join(f"<span>{c}</span>" for c in cells) + "</div>",
+        st.markdown(f'<div class="patient-row {colour}">' + "".join(f"<span>{c}</span>" for c in cells) + "</div>",
                     unsafe_allow_html=True)
         st.button(f"Ouvrir le dossier {patient_id}", key=f"open-{patient_id}", on_click=open_patient,
                   args=(patient_id,), use_container_width=True)

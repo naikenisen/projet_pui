@@ -9,6 +9,7 @@ import streamlit as st
 
 from generation import (
     DECISION_INTERVENTION,
+    DECISION_MESSAGE,
     DECISION_MONITORING,
     DECISION_VALIDATED,
     DECISION_VERIFICATION,
@@ -29,9 +30,11 @@ def render_page(records, results):
 
 
 # Pharmacist evaluation of the software opinion, keyed by the patient ID of inference_results.json:
-# {"ip": "Oui", "points": {"0": {"technically_correct": "Oui", "clinically_relevant": "Non"}}}
+# {"points": {"0": {"technically_correct": "Oui", "clinically_relevant": "Non", "class": "MSG"}}}
 LABEL_RESULTS_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "label_results.json")
 YES_NO = ["Oui", "Non"]
+# Pharmacist classification of each point; the CSS colours each button by its position
+CLASSES = ["IP", "Verif av IP", "MSG", "Surveillance", "Inutile"]
 
 
 def load_labels():
@@ -41,12 +44,9 @@ def load_labels():
         return json.load(file)
 
 
-# Answers of the patient (point=None) or of one opinion point
-def answers(labels, patient_id, point=None):
-    patient_labels = labels.setdefault(patient_id, {})
-    if point is None:
-        return patient_labels
-    return patient_labels.setdefault("points", {}).setdefault(str(point), {})
+# Answers of one opinion point
+def answers(labels, patient_id, point):
+    return labels.setdefault(patient_id, {}).setdefault("points", {}).setdefault(str(point), {})
 
 
 def widget_key(patient_id, question, point):
@@ -65,11 +65,12 @@ def save_answer(patient_id, question, point):
         json.dump(labels, file, ensure_ascii=False, indent=2)
 
 
-def _yes_no(title, patient_id, question, point=None, label_visibility="visible"):
+def _choice(title, options, patient_id, question, point):
+    saved = answers(load_labels(), patient_id, point).get(question)
+    # An answer saved with older options is not selected
     st.segmented_control(
-        title, YES_NO, default=answers(load_labels(), patient_id, point).get(question),
+        title, options, default=saved if saved in options else None,
         key=widget_key(patient_id, question, point), on_change=save_answer, args=(patient_id, question, point),
-        label_visibility=label_visibility,
     )
 
 
@@ -83,17 +84,19 @@ def close_patient():
 
 # Category of each decision written by generation.py
 CATEGORIES = {DECISION_INTERVENTION: "intervention", DECISION_VERIFICATION: "verification",
-              DECISION_MONITORING: "monitoring", DECISION_VALIDATED: "validated"}
+              DECISION_MESSAGE: "message", DECISION_MONITORING: "monitoring", DECISION_VALIDATED: "validated"}
 # Decision shown in the opinion, per category
 DECISION_LABELS = {
     "intervention": "INTERVENTION PHARMACEUTIQUE PROPOSÉE",
-    "verification": "VÉRIFICATION PROPOSÉE",
+    "verification": "VÉRIFICATION AVANT IP PROPOSÉE",
+    "message": "MESSAGE AU MÉDECIN PROPOSÉ",
     "monitoring": "SURVEILLANCE PROPOSÉE",
     "validated": "PATIENT VALIDÉ",
 }
 STATUS_LABELS = {
     "intervention": "Intervention proposée",
-    "verification": "Vérification proposée",
+    "verification": "Vérification avant IP",
+    "message": "Message au médecin",
     "monitoring": "Surveillance proposée",
     "validated": "Validé",
     "error": "Erreur d'analyse",
@@ -125,19 +128,11 @@ def _navigation_bar(records, position, result):
         [1.3, 4.6, 1, 0.7, 1], vertical_alignment="center"
     )
     back_column.button("← Liste des patients", on_click=close_patient, use_container_width=True)
-    # The pharmacist says if the patient needs a pharmaceutical intervention (IP)
-    with title_column.container(horizontal=True, gap="medium", vertical_alignment="center"):
-        st.markdown(
-            f'<span class="page-title">Patient {html.escape(patient_id)}</span> &nbsp; '
-            f'<span class="status {code}">{html.escape(state_label)}</span>',
-            unsafe_allow_html=True, width="content",
-        )
-        if code not in ("not_analysed", "error"):
-            # Highlighted frame (CSS .st-key-ip-frame)
-            with st.container(key="ip-frame", horizontal=True, gap="small", vertical_alignment="center",
-                              width="content"):
-                st.markdown('<span class="ip-title">IP</span>', unsafe_allow_html=True, width="content")
-                _yes_no("Intervention pharmaceutique (IP)", patient_id, "ip", label_visibility="collapsed")
+    title_column.markdown(
+        f'<span class="page-title">Patient {html.escape(patient_id)}</span> &nbsp; '
+        f'<span class="status {code}">{html.escape(state_label)}</span>',
+        unsafe_allow_html=True,
+    )
     if position > 0:
         previous_column.button("‹ Précédent", on_click=open_patient, args=(records[position - 1]["patient"]["id"],),
                                use_container_width=True)
@@ -148,18 +143,27 @@ def _navigation_bar(records, position, result):
                            use_container_width=True)
 
 
-# Lab values on the left, prescription and opinion on the right; each zone scrolls on its own (CSS .st-key-zone-*)
+# Prescription (2/3 of the height) above the lab values (1/3) on the left, opinion on the right;
+# each zone scrolls on its own (CSS .st-key-zone-*)
 def _patient_record(record, result, ranges):
     patient = record["patient"]
     treatments = record["treatments"]
 
-    patient_column, result_column = st.columns([2, 3], gap="medium")
+    record_column, result_column = st.columns([3, 2], gap="medium")
 
-    with patient_column:
+    with record_column:
         label("Profil patient")
-        st.markdown(f'<div class="profile">{html.escape(patient_profile(patient))}</div>', unsafe_allow_html=True)
+        profile = html.escape(patient_profile(patient))
         if patient.get("reference_date"):
-            st.caption(f"Jour de référence : {patient['reference_date']}")
+            profile += f' <span class="muted">· Jour de référence : {html.escape(patient["reference_date"])}</span>'
+        st.markdown(f'<div class="profile">{profile}</div>', unsafe_allow_html=True)
+        to_modify = lines_to_modify(result)
+        legend = " · en rouge : modification proposée" if to_modify else ""
+        label(f"Prescription ({len(treatments)} lignes){legend}")
+        with st.container(key="zone-prescription", border=False):
+            prescription_rows, prescription_classes = prescription_table(treatments, to_modify)
+            _table(["N°", "Médicament", "Posologie", "Commentaire", "Début", "Fin"], prescription_rows,
+                   row_classes=prescription_classes, short_columns=("N°", "Début", "Fin"))
         biology = patient.get("biology", {})
         if biology:
             label(f"Biologie ({len(biology)} paramètres)")
@@ -168,13 +172,6 @@ def _patient_record(record, result, ranges):
                 _table(["Paramètre", "Valeur", "Interprétation", "Date"], biology_rows, row_classes=biology_classes)
 
     with result_column:
-        to_modify = lines_to_modify(result)
-        legend = " · en rouge : modification proposée" if to_modify else ""
-        label(f"Prescription ({len(treatments)} lignes){legend}")
-        with st.container(key="zone-prescription", border=False):
-            prescription_rows, prescription_classes = prescription_table(treatments, to_modify)
-            _table(["N°", "Médicament", "Posologie", "Commentaire", "Début", "Fin"], prescription_rows,
-                   row_classes=prescription_classes, short_columns=("N°", "Début", "Fin"))
         label("Avis pharmaceutique")
         with st.container(key="zone-opinion", border=False):
             _render_opinion(result, patient["id"])
@@ -293,8 +290,11 @@ def _point(point, patient_id, number):
                                help=f"Ouvrir {source['source']} à la page {source['page']}"):
                     open_document(source["source"], source["page"])
         with st.container(horizontal=True, gap="medium"):
-            _yes_no("Techniquement correct", patient_id, "technically_correct", number)
-            _yes_no("Cliniquement pertinent", patient_id, "clinically_relevant", number)
+            _choice("Techniquement correct", YES_NO, patient_id, "technically_correct", number)
+            _choice("Cliniquement pertinent", YES_NO, patient_id, "clinically_relevant", number)
+            # Coloured like the patient classification (CSS st-key-class-*)
+            with st.container(key=f"class-{key}", width="content"):
+                _choice("Classement", CLASSES, patient_id, "class", number)
 
 
 # Matches "reco_sfd.pdf, page 12", "reco_sfd.pdf p. 12" or "reco_sfd.pdf"

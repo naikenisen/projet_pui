@@ -9,6 +9,8 @@ from kbs import line_details, load_patient, normalize
 
 # Each file holds a front matter then only the section 4.2 (Posologie et mode d'administration)
 RCP_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ressources", "rag", "RCP")
+# Drugs whose RCP is never sent to the LLM: their dosage advice triggers useless points
+IGNORED_RCP_WORDS = {"macrogol", "movicol"}
 
 
 def words(text):
@@ -60,6 +62,8 @@ def rcp_excerpts(record):
     file_names = []
     for treatment, details in zip(record["treatments"], line_details(record)):
         file_name = find_rcp(treatment["drug_label"]) if details.get("status") == "ongoing" else None
+        if file_name and IGNORED_RCP_WORDS & set(words(file_name)):
+            continue
         if file_name and file_name not in file_names:
             file_names.append(file_name)
     excerpts = []

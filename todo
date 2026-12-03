@@ -1,0 +1,15 @@
+changer le bouton ip par IP | Verif av IP | MSG | surveillance | inutile ; tout en concervant ce qui a été fait actuellement, les boutons sont donc tous sur ip si oui et sur rien si non
+ces catégories seront aussi des couleurs pour les messages au même titre que ip ou non : IP | Verif av IP | MSG | surveillance  et iront dans le comptage IP (IP | Verif av IP) et dans le comptage validé ( MSG | surveillance )
+renommer vérification par vérification avant IP et faire en sorte que ça veuille vraiment dire ça
+
+régler le soucis du movicol non ignoré encore
+dans surveillance et vérification avant IP : bcp de choses cliniques infaisable par le pharmacien car rarement mis dans le dossier
+à mettre dans surveillance que des messages à faire passer au medecin pas de choses que le pharmacien doit surveiller car ça deviendra une allerte si il y a un problème par la suite
+on conserve cliniquement pertinent et techniquement correct dans les anotations malgré l'ajout des nouveaux boutons et annotations
+Les RCP sont trop prédominantes, trouver un moyen pour les rendre moins importante car elles triggers trop d'alertes inutiles sur des choses pas graves notamment des surviellances qui ne seraient jamais des messages au medecin donc il faut simplement valider ces patients et trigger une alerte si il se passe quelquechose après (une bio qui bouge, une associaiton dangereuse dans la situation)
+l'interface @page_patient_result.py doit pouvoir occuper toute la largeur de l'écran et les écritures légèrement plus grosse pour plus de visibilité, peut être mettre les avis pharmaceutique sur la droite dans une colonne et la prescription au dessus de la bio, avec une occupation de la prescription de 2/3 de la hauteur de l'espace et pour la bio ce sera que 1/3 de la hauteur donc nécessaité de scrolling pour la bio plus que pour le traitement
+
+
+Ne relance pas les inférences, je ferais ça moi même mais fais en sorte d'adapter @inference_results.json pour se conformer aux nouvelles exigences sans dénaturer les résultats 
+
+après avoir fini ces modifs, on doit être bcp plus strict sur les alertes classés IP ou vérif av IP car il y a trop de choses sans impacte clinique ou ne correspondant pas à la philosophie de ce qui est fait au chu (peut être propose un plan pour y remédier)

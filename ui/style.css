@@ -8,11 +8,12 @@
     --green: #1E7A46; --green-bg: #E9F5EE; --orange: #A85A00; --orange-bg: #FFF3E3;
     --red: #B42318; --red-bg: #FDECEB;
     --purple: #6B3FA0; --purple-bg: #F2ECFA; --blue-bg: #E8F0F8;
+    --teal: #0F766E; --teal-bg: #E6F4F2;
 }
 html, body, [class*="css"], .stMarkdown, button, input, textarea, select {
     font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
 }
-html { font-size: 15.5px; }
+html { font-size: 16.5px; }
 #MainMenu, footer, [data-testid="stDecoration"], [data-testid="stStatusWidget"] { display: none; }
 
 /* Fixed application bar at the top */
@@ -27,7 +28,8 @@ html { font-size: 15.5px; }
 .app-bar .separator { width: 1px; height: 22px; background: rgba(255,255,255,0.35); }
 .app-bar .software { color: rgba(255,255,255,0.85); font-weight: 400; }
 [data-testid="stHeader"] { top: var(--bar-height); background: transparent; height: 2.5rem; }
-.block-container { padding-top: calc(var(--bar-height) + 1.5rem); padding-bottom: 2rem; max-width: 1500px; }
+.block-container { padding-top: calc(var(--bar-height) + 1.5rem); padding-bottom: 2rem; max-width: none;
+    padding-left: 1.5rem; padding-right: 1.5rem; }
 
 /* Page header and indicator strip */
 .page-title { font-size: 1.15rem; font-weight: 600; color: var(--text); margin: 0; }
@@ -73,6 +75,7 @@ html { font-size: 15.5px; }
 .decision.validated { background: var(--green-bg); border-color: var(--green); color: var(--green); }
 .decision.intervention { background: var(--orange-bg); border-color: var(--orange); color: var(--orange); }
 .decision.verification { background: var(--purple-bg); border-color: var(--purple); color: var(--purple); }
+.decision.message { background: var(--teal-bg); border-color: var(--teal); color: var(--teal); }
 .decision.monitoring { background: var(--blue-bg); border-color: var(--blue); color: var(--blue); }
 .decision.error { background: var(--red-bg); border-color: var(--red); color: var(--red); }
 .label {
@@ -119,20 +122,21 @@ html { font-size: 15.5px; }
 }
 [class*="st-key-frame-intervention"] { border: 1.5px solid var(--orange); background: var(--orange-bg); }
 [class*="st-key-frame-verification"] { border-left-color: var(--purple); }
+[class*="st-key-frame-message"] { border-left-color: var(--teal); }
 [class*="st-key-frame-monitoring"] { border-left-color: var(--blue); }
 [class*="st-key-frame-validation"] { border-left-color: var(--green); }
 /* Cancels the Streamlit negative margin that puts the sources over the text */
 [class*="st-key-frame-"] [data-testid="stMarkdownContainer"] { margin-bottom: 0 !important; }
 [class*="st-key-frame-"] [data-testid="stMarkdownContainer"] p { margin: 0 !important; }
-.point { font-size: 0.9rem; color: var(--text); line-height: 1.45; }
+.point { font-size: 0.98rem; color: var(--text); line-height: 1.45; }
 p.point.intervention, .point.intervention { font-weight: 700 !important; }
-/* Open record: screen-height zones, each scrolling on its own */
+/* Open record: screen-height zones, each scrolling on its own; prescription 2/3 and lab values 1/3 of the left column */
 div.st-key-zone-biology, div.st-key-zone-prescription, div.st-key-zone-opinion {
     overflow-y: auto !important; overflow-x: hidden !important; flex: none !important;
 }
-div.st-key-zone-biology { height: calc(100vh - 390px) !important; min-height: 220px; }
-div.st-key-zone-prescription { height: calc((100vh - 360px) * 0.5) !important; min-height: 160px; }
-div.st-key-zone-opinion { height: calc((100vh - 360px) * 0.5) !important; min-height: 180px; }
+div.st-key-zone-prescription { height: calc((100vh - 330px) * 2 / 3) !important; min-height: 220px; }
+div.st-key-zone-biology { height: calc((100vh - 330px) / 3) !important; min-height: 140px; }
+div.st-key-zone-opinion { height: calc(100vh - 210px) !important; min-height: 300px; }
 .st-key-zone-opinion > div { margin-bottom: 0.5rem; }
 .data-table th { position: sticky; top: 0; z-index: 1; }
 
@@ -150,8 +154,12 @@ div.st-key-patient-list { border: 1px solid var(--border); border-radius: 4px; b
     text-transform: uppercase; letter-spacing: 0.05em; padding: 0.4rem 0.9rem; }
 .status { font-weight: 600; }
 .status.intervention { color: var(--orange); } .status.verification { color: var(--purple); }
-.status.monitoring { color: var(--blue); } .status.validated { color: var(--green); }
+.status.message { color: var(--teal); } .status.monitoring { color: var(--blue); } .status.validated { color: var(--green); }
 .status.error { color: var(--red); } .status.not_analysed { color: var(--text-3); }
+/* Patient list: red with an IP or a verification before IP, green with only messages, monitoring or validation */
+.status.ip-group { color: var(--red); } .status.validated-group { color: var(--green); }
+.patient-row.ip-group { box-shadow: inset 4px 0 var(--red); }
+.patient-row.validated-group { box-shadow: inset 4px 0 var(--green); }
 [class*="st-key-row-"] { position: relative; }
 [class*="st-key-row-"]:hover { background: var(--blue-light); cursor: pointer; }
 [class*="st-key-open-"] { position: absolute; inset: 0; z-index: 2; }
@@ -175,7 +183,7 @@ div.st-key-patient-list { border: 1px solid var(--border); border-radius: 4px; b
 }
 
 /* Lab and prescription tables: all text visible, no horizontal scrolling */
-.data-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; background: var(--surface);
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: var(--surface);
     border: 1px solid var(--border); table-layout: auto; }
 .data-table th { text-align: left; font-weight: 600; color: var(--text-2); background: var(--background);
     padding: 0.3rem 0.45rem; border-bottom: 1px solid var(--border); }
@@ -184,16 +192,21 @@ div.st-key-patient-list { border: 1px solid var(--border); border-radius: 4px; b
 .data-table td.short { white-space: nowrap; }
 .data-table tr.abnormal td { color: var(--red); background: var(--red-bg); font-weight: 500; }
 
-/* Pharmaceutical intervention (IP) Oui / Non in the patient header */
-.st-key-ip-frame {
-    background: var(--blue-light); border: 1.5px solid var(--blue); border-radius: 6px; padding: 0.2rem 0.6rem;
+/* Pharmacist classification of each point (IP, Verif av IP, MSG, Surveillance, Inutile) */
+[class*="st-key-class-"] [data-testid="stBaseButton-segmented_control"] { background: var(--surface); }
+[class*="st-key-class-"] [data-testid="stBaseButton-segmented_controlActive"] { font-weight: 700; color: #FFFFFF; }
+[class*="st-key-class-"] button:nth-child(1)[data-testid="stBaseButton-segmented_controlActive"] {
+    background: var(--orange); border-color: var(--orange);
 }
-.ip-title { font-size: 0.95rem; font-weight: 700; color: var(--blue-dark); }
-.st-key-ip-frame [data-testid="stBaseButton-segmented_control"] { background: var(--surface); }
-.st-key-ip-frame [data-testid="stBaseButton-segmented_controlActive"] { font-weight: 700; color: #FFFFFF; }
-.st-key-ip-frame button:first-child[data-testid="stBaseButton-segmented_controlActive"] {
-    background: var(--green); border-color: var(--green);
+[class*="st-key-class-"] button:nth-child(2)[data-testid="stBaseButton-segmented_controlActive"] {
+    background: var(--purple); border-color: var(--purple);
 }
-.st-key-ip-frame button:last-child[data-testid="stBaseButton-segmented_controlActive"] {
-    background: var(--red); border-color: var(--red);
+[class*="st-key-class-"] button:nth-child(3)[data-testid="stBaseButton-segmented_controlActive"] {
+    background: var(--teal); border-color: var(--teal);
+}
+[class*="st-key-class-"] button:nth-child(4)[data-testid="stBaseButton-segmented_controlActive"] {
+    background: var(--blue); border-color: var(--blue);
+}
+[class*="st-key-class-"] button:nth-child(5)[data-testid="stBaseButton-segmented_controlActive"] {
+    background: var(--text-3); border-color: var(--text-3);
 }
