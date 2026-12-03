@@ -1,4 +1,4 @@
-# Computes the evaluation results from the inference results and the pharmacist labels, writes them to tables.tex and draws them on an A4 figure.
+# Computes the evaluation results from the inference results and the pharmacist labels and draws them on an A4 figure, with one PNG per panel.
 
 import json
 import math
@@ -12,11 +12,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.ticker import MaxNLocator
 
 PAPER_DIR = Path(__file__).parent
 INFERENCE_PATH = PAPER_DIR.parent / "inference_results.json"
 LABELS_PATH = PAPER_DIR.parent / "label_results.json"
-TABLES_PATH = PAPER_DIR / "tables.tex"
 FIGURE_PATH = PAPER_DIR / "figures_en" / "figure_results.pdf"
 
 COMPONENTS = ["Expert system", "RAG", "LLM alone"]
@@ -138,11 +138,6 @@ def percent(numerator: int, denominator: int) -> str:
     return f"{100 * numerator / denominator:.1f}" if denominator else "0.0"
 
 
-def count_cell(alerts: list[dict], key: str) -> str:
-    count = sum(alert[key] for alert in alerts)
-    return f"{count} ({percent(count, len(alerts))}\\%)"
-
-
 def confusion_counts(labels: dict, flagged_patients: set[str]) -> tuple[int, int, int, int]:
     tp = sum(1 for p in labels if needs_pi(labels[p]) and p in flagged_patients)
     fn = sum(1 for p in labels if needs_pi(labels[p]) and p not in flagged_patients)
@@ -159,94 +154,6 @@ def detection_counts(labels: dict, alerts: list[dict]) -> dict[str, int]:
             components_by_patient[alert["patient_id"]] |= alert["components"]
     return {name: sum(1 for found in components_by_patient.values() if found == components)
             for name, components in DETECTION_PATTERNS}
-
-
-def build_confusion_table(labels: dict, flagged_patients: set[str]) -> str:
-    total = len(labels)
-    tp, fn, fp, tn = confusion_counts(labels, flagged_patients)
-    return rf"""\begin{{table}}[ht]
-\centering
-\caption{{Confusion matrix and prescription-level performance metrics}}
-\label{{tab:confusion_matrix}}
-\begin{{tabular}}{{lrr}}
-& \multicolumn{{2}}{{c}}{{\textbf{{System output}}}} \\
-\cmidrule(lr){{2-3}}
-\textbf{{Reference assessment}} & \textbf{{At least one alert}} & \textbf{{No alert}} \\
-\midrule
-PI required & TP = {tp} ({percent(tp, total)}\%) & FN = {fn} ({percent(fn, total)}\%) \\
-PI not required & FP = {fp} ({percent(fp, total)}\%) & TN = {tn} ({percent(tn, total)}\%) \\
-\midrule
-\multicolumn{{3}}{{l}}{{\textbf{{Performance metrics}}}} \\
-Sensitivity & \multicolumn{{2}}{{r}}{{{percent(tp, tp + fn)}\%}} \\
-Specificity & \multicolumn{{2}}{{r}}{{{percent(tn, tn + fp)}\%}} \\
-Positive predictive value (PPV) & \multicolumn{{2}}{{r}}{{{percent(tp, tp + fp)}\%}} \\
-Negative predictive value (NPV) & \multicolumn{{2}}{{r}}{{{percent(tn, tn + fn)}\%}} \\
-\midrule
-Total prescriptions evaluated & \multicolumn{{2}}{{r}}{{{total}}} \\
-\bottomrule
-\end{{tabular}}
-\end{{table}}
-"""
-
-
-# A point citing several components is counted in each of their rows, but only once in the subtotals
-def build_alert_table(alerts: list[dict]) -> str:
-    rows = []
-    for category in CATEGORIES:
-        category_alerts = [alert for alert in alerts if alert["category"] == category]
-        rows.append(rf"\multirow{{3}}{{*}}{{{category}}}")
-        for component in COMPONENTS:
-            component_alerts = [alert for alert in category_alerts if component in alert["components"]]
-            rows.append(rf"& {component} & {len(component_alerts)} & {count_cell(component_alerts, 'correct')} & {count_cell(component_alerts, 'relevant')} \\")
-        rows.append(rf"& \textbf{{Subtotal}} & \textbf{{{len(category_alerts)}}} & \textbf{{{count_cell(category_alerts, 'correct')}}} & \textbf{{{count_cell(category_alerts, 'relevant')}}} \\")
-        rows.append(r"\midrule")
-    rows.append(rf"\textbf{{Grand total}} & & \textbf{{{len(alerts)}}} & \textbf{{{count_cell(alerts, 'correct')}}} & \textbf{{{count_cell(alerts, 'relevant')}}} \\")
-    body = "\n".join(rows)
-    return rf"""\begin{{table}}[ht]
-\centering
-\caption{{Evaluation and distribution of generated alerts according to their category and source}}
-\label{{tab:alert_evaluation}}
-\begin{{tabular}}{{llrrr}}
-\toprule
-\textbf{{Alert category}} & \textbf{{Source}} & \textbf{{Total alerts}} & \textbf{{Technically accurate}} & \textbf{{Clinically relevant}} \\
-\midrule
-{body}
-\bottomrule
-\end{{tabular}}
-\end{{table}}
-"""
-
-
-def build_complementarity_table(labels: dict, alerts: list[dict]) -> str:
-    counts = detection_counts(labels, alerts)
-    total = sum(counts.values())
-    lines = {name: f"{count} & {percent(count, total)}" for name, count in counts.items()}
-    return rf"""\begin{{table}}[ht]
-\centering
-\caption{{Complementarity of system components in detecting prescriptions requiring pharmaceutical intervention}}
-\label{{tab:component_complementarity}}
-\begin{{tabular}}{{lrr}}
-\toprule
-\textbf{{Detection pattern}} & \textbf{{Number (n)}} & \textbf{{Percentage (\%)}} \\
-\midrule
-\multicolumn{{3}}{{l}}{{\textbf{{Single-component detection}}}} \\
-\quad Expert system only & {lines["Expert system only"]} \\
-\quad RAG only & {lines["RAG only"]} \\
-\quad LLM alone only & {lines["LLM alone only"]} \\
-\midrule
-\multicolumn{{3}}{{l}}{{\textbf{{Multiple-component detection}}}} \\
-\quad Expert system + RAG & {lines["Expert system + RAG"]} \\
-\quad Expert system + LLM alone & {lines["Expert system + LLM alone"]} \\
-\quad RAG + LLM alone & {lines["RAG + LLM alone"]} \\
-\quad All three components & {lines["All three components"]} \\
-\midrule
-\textbf{{Not detected by any component}} & {lines["Not detected by any component"]} \\
-\midrule
-\textbf{{Total prescriptions requiring a PI}} & \textbf{{{total}}} & \textbf{{100.0}} \\
-\bottomrule
-\end{{tabular}}
-\end{{table}}
-"""
 
 
 # 95% confidence interval of a proportion (Wilson score), as fractions
@@ -405,6 +312,7 @@ def plot_complementarity(bar_ax, matrix_ax, counts: dict[str, int]) -> None:
     bar_ax.set_xlim(-0.5, len(patterns) - 0.5)
     bar_ax.set_ylim(0, max(counts.values(), default=0) * 1.35 + 1)
     bar_ax.set_ylabel("Prescriptions\nrequiring a PI")
+    bar_ax.yaxis.set_major_locator(MaxNLocator(integer=True))
     bar_ax.spines["bottom"].set_visible(False)
     bar_ax.set_title(f"Components detecting the prescriptions requiring a PI (n = {total})", loc="left")
 
@@ -464,6 +372,34 @@ def draw_figure(inference: dict, labels: dict, alerts: list[dict], flagged_patie
     plt.close(figure)
 
 
+def save_panel(figure, name: str) -> None:
+    figure.savefig(FIGURE_PATH.parent / f"figure_results_{name}.png", dpi=300, bbox_inches="tight")
+    plt.close(figure)
+
+
+# Each panel of the A4 figure also saved alone as a PNG, for the slides; sizes in mm
+def draw_panels(inference: dict, labels: dict, alerts: list[dict], flagged_patients: set[str]) -> None:
+    counts = confusion_counts(labels, flagged_patients)
+    single_panels = [
+        ("a_confusion_matrix", (89, 70), lambda ax: plot_confusion_matrix(ax, *counts)),
+        ("b_performance", (89, 60), lambda ax: plot_metrics(ax, *counts)),
+        ("c_decisions", (89, 75), lambda ax: plot_decisions(ax, inference)),
+        ("d_quality_by_source", (89, 70), lambda ax: plot_quality_by_source(ax, alerts)),
+        ("e_alerts_by_category", (89, 80), lambda ax: plot_alerts_by_category(ax, alerts)),
+        ("f_quality_by_category", (120, 80), lambda ax: plot_quality_by_category(ax, alerts)),
+    ]
+    for name, (width, height), plot in single_panels:
+        figure, ax = plt.subplots(figsize=(width * MM, height * MM))
+        plot(ax)
+        save_panel(figure, name)
+
+    figure = plt.figure(figsize=(160 * MM, 80 * MM))
+    upset_grid = figure.add_gridspec(2, 1, height_ratios=[2.2, 1], hspace=0.05)
+    plot_complementarity(figure.add_subplot(upset_grid[0]), figure.add_subplot(upset_grid[1]),
+                         detection_counts(labels, alerts))
+    save_panel(figure, "g_complementarity")
+
+
 if __name__ == "__main__":
     inference = json.loads(INFERENCE_PATH.read_text())
     labels = json.loads(LABELS_PATH.read_text())
@@ -471,12 +407,7 @@ if __name__ == "__main__":
     # The system proposes a PI when the patient has an intervention or a verification point
     flagged_patients = {alert["patient_id"] for alert in alerts if alert["is_pi"]}
 
-    tables = [
-        build_confusion_table(labels, flagged_patients),
-        build_alert_table(alerts),
-        build_complementarity_table(labels, alerts),
-    ]
-    TABLES_PATH.write_text("\\subsection{Performance results}\n\n\n" + "\n\n".join(tables))
-    print(f"Tables written to {TABLES_PATH}")
     draw_figure(inference, labels, alerts, flagged_patients)
     print(f"Figure written to {FIGURE_PATH}")
+    draw_panels(inference, labels, alerts, flagged_patients)
+    print(f"Panels written to {FIGURE_PATH.parent}")

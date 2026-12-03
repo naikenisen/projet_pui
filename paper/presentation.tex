@@ -887,6 +887,64 @@ digraph generation {
 \end{frame}
 
 
+\section{Résultats}
+
+\begin{frame}{Résultats -- Matrice de confusion}
+  \centering
+  \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{figure_results_a_confusion_matrix.png}
+
+  \vspace{0.3em}
+  {\footnotesize Référence : avis du pharmacien. IP proposée par le système : au moins un point intervention ou vérification avant IP.}
+\end{frame}
+
+\begin{frame}{Résultats -- Performances par prescription}
+  \centering
+  \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{figure_results_b_performance.png}
+
+  \vspace{0.3em}
+  {\footnotesize Sensibilité, spécificité, VPP et VPN, avec leur intervalle de confiance à 95~\% (Wilson).}
+\end{frame}
+
+\begin{frame}{Résultats -- Décision du système}
+  \centering
+  \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{figure_results_c_decisions.png}
+
+  \vspace{0.3em}
+  {\footnotesize Décision d'une prescription : le point le plus grave de l'avis.}
+\end{frame}
+
+\begin{frame}{Résultats -- Qualité des alertes par source}
+  \centering
+  \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{figure_results_d_quality_by_source.png}
+
+  \vspace{0.3em}
+  {\footnotesize Alerte : point de l'avis autre qu'une validation. Un point qui cite plusieurs sources compte pour chacune.}
+\end{frame}
+
+\begin{frame}{Résultats -- Alertes par catégorie et par source}
+  \centering
+  \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{figure_results_e_alerts_by_category.png}
+
+  \vspace{0.3em}
+  {\footnotesize Catégorie déduite du texte du point.}
+\end{frame}
+
+\begin{frame}{Résultats -- Qualité des alertes par catégorie et par source}
+  \centering
+  \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{figure_results_f_quality_by_category.png}
+
+  \vspace{0.3em}
+  {\footnotesize Dans chaque case : pourcentage, puis effectif. All : sous-total de la catégorie, chaque alerte comptée une fois.}
+\end{frame}
+
+\begin{frame}{Résultats -- Complémentarité des composants}
+  \centering
+  \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{figure_results_g_complementarity.png}
+
+  \vspace{0.3em}
+  {\footnotesize Prescriptions nécessitant une IP : combinaison des composants dont les alertes les concernent.}
+\end{frame}
+
 \begin{frame}{Liens}
   \begin{itemize}
     \setlength{\itemsep}{1em}

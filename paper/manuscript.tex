@@ -286,117 +286,20 @@ Alerts per prescription & Assessment of the alert burden associated with prescri
 \section{Results}
 \label{sec:results}
 
-% TODO: Performance results
-
-
-
 \subsection{Performance results}
 
+All the results are summarised in Figure~\ref{fig:results}. At the prescription level, the decision of the system was compared with the assessment of the pharmacist (Figure~\ref{fig:results}a), and the sensitivity, specificity, PPV and NPV were derived from this comparison (Figure~\ref{fig:results}b). The distribution of the decisions of the system across all prescriptions is given in Figure~\ref{fig:results}c.
 
-\begin{table}[ht]
-\centering
-\caption{Confusion matrix and prescription-level performance metrics}
-\label{tab:confusion_matrix}
-\begin{tabular}{lrr}
-& \multicolumn{2}{c}{\textbf{System output}} \\
-\cmidrule(lr){2-3}
-\textbf{Reference assessment} & \textbf{At least one alert} & \textbf{No alert} \\
-\midrule
-PI required & TP = 28 (27.5\%) & FN = 0 (0.0\%) \\
-PI not required & FP = 56 (54.9\%) & TN = 18 (17.6\%) \\
-\midrule
-\multicolumn{3}{l}{\textbf{Performance metrics}} \\
-Sensitivity & \multicolumn{2}{r}{100.0\%} \\
-Specificity & \multicolumn{2}{r}{24.3\%} \\
-Positive predictive value (PPV) & \multicolumn{2}{r}{33.3\%} \\
-Negative predictive value (NPV) & \multicolumn{2}{r}{100.0\%} \\
-\midrule
-Total prescriptions evaluated & \multicolumn{2}{r}{102} \\
-\bottomrule
-\end{tabular}
-\end{table}
+At the alert level, the technical accuracy and the clinical relevance of the alerts are reported by source in Figure~\ref{fig:results}d. The number of alerts in each category and from each source is given in Figure~\ref{fig:results}e, and their technical accuracy and clinical relevance for each combination of category and source in Figure~\ref{fig:results}f.
 
+Finally, Figure~\ref{fig:results}g shows which components of the system contributed to the detection of the prescriptions requiring a pharmaceutical intervention, and how often they did so alone or together.
 
-\begin{table}[ht]
-\centering
-\caption{Evaluation and distribution of generated alerts according to their category and source}
-\label{tab:alert_evaluation}
-\begin{tabular}{llrrr}
-\toprule
-\textbf{Alert category} & \textbf{Source} & \textbf{Total alerts} & \textbf{Technically accurate} & \textbf{Clinically relevant} \\
-\midrule
-\multirow{3}{*}{Dosage errors}
-& Expert system & 16 & 14 (87.5\%) & 9 (56.2\%) \\
-& RAG & 62 & 49 (79.0\%) & 34 (54.8\%) \\
-& LLM alone & 3 & 1 (33.3\%) & 1 (33.3\%) \\
-& \textbf{Subtotal} & \textbf{72} & \textbf{57 (79.2\%)} & \textbf{37 (51.4\%)} \\
-\midrule
-\multirow{3}{*}{Drug--drug interactions}
-& Expert system & 61 & 58 (95.1\%) & 34 (55.7\%) \\
-& RAG & 2 & 2 (100.0\%) & 1 (50.0\%) \\
-& LLM alone & 0 & 0 (0.0\%) & 0 (0.0\%) \\
-& \textbf{Subtotal} & \textbf{61} & \textbf{58 (95.1\%)} & \textbf{34 (55.7\%)} \\
-\midrule
-\multirow{3}{*}{Contraindications}
-& Expert system & 0 & 0 (0.0\%) & 0 (0.0\%) \\
-& RAG & 0 & 0 (0.0\%) & 0 (0.0\%) \\
-& LLM alone & 0 & 0 (0.0\%) & 0 (0.0\%) \\
-& \textbf{Subtotal} & \textbf{0} & \textbf{0 (0.0\%)} & \textbf{0 (0.0\%)} \\
-\midrule
-\multirow{3}{*}{Therapeutic duplications}
-& Expert system & 0 & 0 (0.0\%) & 0 (0.0\%) \\
-& RAG & 0 & 0 (0.0\%) & 0 (0.0\%) \\
-& LLM alone & 0 & 0 (0.0\%) & 0 (0.0\%) \\
-& \textbf{Subtotal} & \textbf{0} & \textbf{0 (0.0\%)} & \textbf{0 (0.0\%)} \\
-\midrule
-\multirow{3}{*}{Missing or inappropriate treatment}
-& Expert system & 4 & 4 (100.0\%) & 4 (100.0\%) \\
-& RAG & 5 & 3 (60.0\%) & 2 (40.0\%) \\
-& LLM alone & 0 & 0 (0.0\%) & 0 (0.0\%) \\
-& \textbf{Subtotal} & \textbf{9} & \textbf{7 (77.8\%)} & \textbf{6 (66.7\%)} \\
-\midrule
-\multirow{3}{*}{Guideline-based recommendations}
-& Expert system & 17 & 16 (94.1\%) & 12 (70.6\%) \\
-& RAG & 23 & 21 (91.3\%) & 17 (73.9\%) \\
-& LLM alone & 4 & 4 (100.0\%) & 3 (75.0\%) \\
-& \textbf{Subtotal} & \textbf{40} & \textbf{38 (95.0\%)} & \textbf{30 (75.0\%)} \\
-\midrule
-\textbf{Grand total} & & \textbf{182} & \textbf{160 (87.9\%)} & \textbf{107 (58.8\%)} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-
-\begin{table}[ht]
-\centering
-\caption{Complementarity of system components in detecting prescriptions requiring pharmaceutical intervention}
-\label{tab:component_complementarity}
-\begin{tabular}{lrr}
-\toprule
-\textbf{Detection pattern} & \textbf{Number (n)} & \textbf{Percentage (\%)} \\
-\midrule
-\multicolumn{3}{l}{\textbf{Single-component detection}} \\
-\quad Expert system only & 2 & 7.1 \\
-\quad RAG only & 6 & 21.4 \\
-\quad LLM alone only & 0 & 0.0 \\
-\midrule
-\multicolumn{3}{l}{\textbf{Multiple-component detection}} \\
-\quad Expert system + RAG & 17 & 60.7 \\
-\quad Expert system + LLM alone & 2 & 7.1 \\
-\quad RAG + LLM alone & 0 & 0.0 \\
-\quad All three components & 1 & 3.6 \\
-\midrule
-\textbf{Not detected by any component} & 0 & 0.0 \\
-\midrule
-\textbf{Total prescriptions requiring a PI} & \textbf{28} & \textbf{100.0} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-
-
-
-
+\begin{figure}[p]
+	\centering
+	\includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{figures_en/figure_results.pdf}
+	\caption{Evaluation of the system. An alert is an opinion point other than a validation. Its source is the expert system when it cites an expert system alert, the RAG when it cites a guideline passage or an SmPC excerpt, and the LLM alone when it cites no source; a point citing several sources is counted for each of them. \textbf{a}, Prescription-level confusion matrix. The pharmacist reference is a PI when at least one point was classified as an intervention or a verification before PI; the system proposes a PI when its opinion contains at least one intervention or verification point. Percentages are given over all evaluated prescriptions. \textbf{b}, Sensitivity, specificity, positive predictive value (PPV) and negative predictive value (NPV), with their 95\% confidence interval (Wilson score); numerator and denominator in parentheses. \textbf{c}, Decision of the system per prescription, defined as its most severe point. \textbf{d}, Proportion of alerts judged technically accurate and clinically relevant by the pharmacist, by source; \textit{All alerts} counts each alert once. \textbf{e}, Number of alerts in each category, by source. The category was assigned from the text of the point. \textbf{f}, Technical accuracy and clinical relevance for each category and source: percentage, then number of alerts meeting the criterion over the number of alerts. \textit{All} is the subtotal of the category, each alert counted once; grey cells contain no alert. \textbf{g}, Combination of components whose alerts concerned each prescription requiring a PI (UpSet plot). Bars give the number (percentage) of prescriptions; the dots below show the components involved. \textit{Not detected}: no alert for the prescription.}
+	\label{fig:results}
+\end{figure}
 
 
 \subsection{Graphical interface}
