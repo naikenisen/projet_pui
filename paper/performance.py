@@ -402,7 +402,9 @@ def draw_panels(inference: dict, labels: dict, alerts: list[dict], flagged_patie
 
 
 if __name__ == "__main__":
-    inference = json.loads(INFERENCE_PATH.read_text())
+    # Prescriptions whose inference failed have no points and are left out
+    inference = {patient_id: result for patient_id, result in json.loads(INFERENCE_PATH.read_text()).items()
+                 if "points" in result}
     labels = json.loads(LABELS_PATH.read_text())
     alerts = load_alerts(inference, labels)
     # The system proposes a PI when the patient has an intervention or a verification point

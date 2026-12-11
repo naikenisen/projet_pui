@@ -864,7 +864,7 @@ digraph generation {
 
     output [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#3A3A3A" BGCOLOR="#FFFFFF">
         <TR><TD COLSPAN="2" ALIGN="LEFT" BGCOLOR="#F2F2F2"><B>Avis pharmaceutique</B></TD></TR>
-        <TR><TD ALIGN="LEFT"><I>décision</I></TD><TD ALIGN="LEFT">INTERVENTION PHARMACEUTIQUE  &gt;  VÉRIFICATION  &gt;<BR ALIGN="LEFT"/>SURVEILLANCE PROPOSÉE  &gt;  PATIENT VALIDÉ<BR ALIGN="LEFT"/></TD></TR>
+        <TR><TD ALIGN="LEFT"><I>décision</I></TD><TD ALIGN="LEFT">INTERVENTION PHARMACEUTIQUE  &gt;  VÉRIFICATION  &gt;  MESSAGE  &gt;<BR ALIGN="LEFT"/>SURVEILLANCE PROPOSÉE  &gt;  PATIENT VALIDÉ<BR ALIGN="LEFT"/></TD></TR>
         <TR><TD ALIGN="LEFT"><I>raisonnement</I></TD><TD ALIGN="LEFT">3 à 6 phrases</TD></TR>
         <TR><TD ALIGN="LEFT"><I>points</I></TD><TD ALIGN="LEFT">1 à 4, chacun avec un type, une proposition courte (≤ 40 mots),<BR ALIGN="LEFT"/>ses sources et les lignes à modifier<BR ALIGN="LEFT"/></TD></TR>
         <TR><TD ALIGN="LEFT"><I>sources</I></TD><TD ALIGN="LEFT">alertes du KBS, « fichier.pdf, page p » et RCP,<BR ALIGN="LEFT"/>ou vide (connaissances du modèle seules)<BR ALIGN="LEFT"/></TD></TR>
@@ -894,7 +894,7 @@ digraph generation {
   \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{figure_results_a_confusion_matrix.png}
 
   \vspace{0.3em}
-  {\footnotesize Référence : avis du pharmacien. IP proposée par le système : au moins un point intervention ou vérification avant IP.}
+  {\footnotesize 101 prescriptions. IP requise : au moins un point classé IP ou vérification avant IP par le pharmacien. IP proposée : au moins un point intervention ou vérification dans l'avis du système.}
 \end{frame}
 
 \begin{frame}{Résultats -- Performances par prescription}
@@ -910,7 +910,7 @@ digraph generation {
   \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{figure_results_c_decisions.png}
 
   \vspace{0.3em}
-  {\footnotesize Décision d'une prescription : le point le plus grave de l'avis.}
+  {\footnotesize Décision d'une prescription : le point le plus grave de l'avis (intervention $>$ vérification $>$ message $>$ surveillance $>$ validation).}
 \end{frame}
 
 \begin{frame}{Résultats -- Qualité des alertes par source}
@@ -918,7 +918,7 @@ digraph generation {
   \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{figure_results_d_quality_by_source.png}
 
   \vspace{0.3em}
-  {\footnotesize Alerte : point de l'avis autre qu'une validation. Un point qui cite plusieurs sources compte pour chacune.}
+  {\footnotesize Alerte : point de l'avis autre qu'une validation (80 alertes). Un point qui cite plusieurs sources compte pour chacune.}
 \end{frame}
 
 \begin{frame}{Résultats -- Alertes par catégorie et par source}
