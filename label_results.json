@@ -1,0 +1,217 @@
+{
+  "271460875": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      }
+    }
+  },
+  "300769776": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      }
+    }
+  },
+  "322098771": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      }
+    }
+  },
+  "329659952": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      },
+      "1": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      }
+    }
+  },
+  "375293257": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      }
+    }
+  },
+  "488999228": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      },
+      "1": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Non",
+        "class": "Inutile"
+      }
+    }
+  },
+  "517750777": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      }
+    }
+  },
+  "528318230": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Non",
+        "class": "Inutile"
+      }
+    }
+  },
+  "537169025": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      },
+      "1": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      }
+    }
+  },
+  "579935593": {
+    "points": {
+      "0": {
+        "technically_correct": "Non",
+        "clinically_relevant": "Non",
+        "class": "Inutile"
+      }
+    }
+  },
+  "614393221": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      }
+    }
+  },
+  "635005823": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      },
+      "1": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "Verif av IP"
+      },
+      "2": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "MSG"
+      }
+    }
+  },
+  "687514307": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      }
+    }
+  },
+  "690075428": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "Verif av IP"
+      }
+    }
+  },
+  "756492682": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      }
+    }
+  },
+  "828543919": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      }
+    }
+  },
+  "909518111": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Non",
+        "class": "Inutile"
+      },
+      "1": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Non",
+        "class": "Inutile"
+      }
+    }
+  },
+  "913103522": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      }
+    }
+  },
+  "926052797": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      }
+    }
+  },
+  "932075330": {
+    "points": {
+      "0": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      },
+      "1": {
+        "technically_correct": "Oui",
+        "clinically_relevant": "Oui",
+        "class": "IP"
+      }
+    }
+  }
+}
